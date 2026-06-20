@@ -1,0 +1,134 @@
+import cron from "node-cron";
+import { queryAll, runAndSave, queryOne } from "../db/database.js";
+import { CrawlerService } from "./crawler.service.js";
+import { AIService } from "./ai.service.js";
+import { NotificationService } from "./notification.service.js";
+import type { Keyword, Discovery } from "../types/index.js";
+
+export class SchedulerService {
+  private static instance: SchedulerService;
+  private task: cron.ScheduledTask | null = null;
+  private isRunning = false;
+
+  static getInstance(): SchedulerService {
+    if (!SchedulerService.instance)
+      SchedulerService.instance = new SchedulerService();
+    return SchedulerService.instance;
+  }
+
+  start(): void {
+    const interval = this.getInterval();
+    const cronExpr = `*/${interval} * * * *`;
+    console.log(
+      `[Scheduler] Starting with interval: every ${interval} minutes`,
+    );
+
+    this.task = cron.schedule(
+      cronExpr,
+      () => {
+        this.runOnce();
+      },
+      {
+        name: "mot-monitor-crawl",
+        noOverlap: true,
+      },
+    );
+
+    console.log("[Scheduler] Running initial crawl...");
+    this.runOnce();
+  }
+
+  stop(): void {
+    this.task?.stop();
+  }
+
+  private getInterval(): number {
+    const row = queryOne<{ value: string }>(
+      "SELECT value FROM settings WHERE key = 'crawl_interval'",
+    );
+    return row ? Math.max(1, parseInt(row.value) || 10) : 10;
+  }
+
+  async runOnce(): Promise<void> {
+    if (this.isRunning) {
+      console.log("[Scheduler] Already running");
+      return;
+    }
+    this.isRunning = true;
+    AIService.resetWarnings();
+    const notifier = NotificationService.getInstance();
+    notifier.notifyStatus("crawling");
+
+    try {
+      const keywords = queryAll<Keyword>(
+        "SELECT * FROM keywords WHERE enabled = 1",
+      );
+      console.log(`[Scheduler] Processing ${keywords.length} keywords`);
+
+      for (const kw of keywords) {
+        notifier.notifyLog(`正在搜索: "${kw.keyword}"`, "info");
+        const results = await CrawlerService.crawlAll(kw.keyword);
+        notifier.notifyLog(
+          `"${kw.keyword}" 获取 ${results.length} 条，AI 分析中…`,
+          "info",
+        );
+
+        let newCount = 0;
+        for (const item of results) {
+          const existing = queryOne<{ id: number }>(
+            "SELECT id FROM discoveries WHERE url = ?",
+            [item.url],
+          );
+          if (existing) continue;
+
+          const analysis = await AIService.analyzeRelevance(kw.keyword, item);
+          await new Promise((r) => setTimeout(r, 500));
+
+          if (analysis.is_relevant && !analysis.is_fake) {
+            runAndSave(
+              `INSERT INTO discoveries (keyword_id, title, url, source, summary, relevance_score, is_fake, published_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+              [
+                kw.id,
+                item.title,
+                item.url,
+                item.source,
+                analysis.summary,
+                analysis.relevance_score,
+                0,
+                item.published_at,
+              ],
+            );
+            newCount++;
+
+            const lastId = queryOne<{ id: number }>(
+              "SELECT last_insert_rowid() as id",
+            );
+            const discovery = lastId
+              ? queryOne<Discovery>("SELECT * FROM discoveries WHERE id = ?", [
+                  lastId.id,
+                ])
+              : null;
+            if (discovery)
+              notifier.notifyDiscovery({ ...discovery, keyword: kw.keyword });
+          }
+        }
+        notifier.notifyLog(
+          `"${kw.keyword}" 发现 ${newCount} 条新热点`,
+          newCount > 0 ? "warn" : "info",
+        );
+      }
+
+      notifier.notifyStatus("idle");
+    } catch (error: unknown) {
+      console.error("[Scheduler] Error:", error);
+      notifier.notifyLog(
+        `出错: ${error instanceof Error ? error.message : "Unknown"}`,
+        "error",
+      );
+      notifier.notifyStatus("error");
+    } finally {
+      this.isRunning = false;
+    }
+  }
+}
