@@ -2,206 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===== CSS Variables for theme switching ===== */
 :root {
-  --bg-primary: #0a0e1a;
-  --bg-secondary: #111827;
-  --bg-card: rgba(255, 255, 255, 0.04);
-  --border-color: rgba(255, 255, 255, 0.08);
-  --text-primary: #e2e8f0;
-  --text-secondary: #94a3b8;
-  --accent-cyan: #00f0ff;
-  --accent-purple: #a855f7;
-  --accent-pink: #ec4899;
-  --accent-green: #22d3bb;
+  --bg-root: #0d1117;
+  --bg-surface: #161b22;
+  --bg-elevated: #1c2333;
+  --border-default: #30363d;
+  --border-subtle: #21262d;
+  --text-primary: #e6edf3;
+  --text-secondary: #8b949e;
+  --text-tertiary: #6e7681;
+  --accent: #58a6ff;
+  --accent-subtle: rgba(88,166,255,0.1);
+  --accent-muted: rgba(88,166,255,0.15);
+  --success: #3fb950;
+  --warning: #d29922;
+  --danger: #f85149;
 }
-
 .light {
-  --bg-primary: #f8fafc;
-  --bg-secondary: #ffffff;
-  --bg-card: rgba(0, 0, 0, 0.02);
-  --border-color: rgba(0, 0, 0, 0.08);
-  --text-primary: #1e293b;
-  --text-secondary: #64748b;
-  --accent-cyan: #0891b2;
-  --accent-purple: #7c3aed;
-  --accent-pink: #db2777;
-  --accent-green: #059669;
+  --bg-root: #ffffff;
+  --bg-surface: #f6f8fa;
+  --bg-elevated: #ffffff;
+  --border-default: #d0d7de;
+  --border-subtle: #d8dee4;
+  --text-primary: #1f2328;
+  --text-secondary: #656d76;
+  --text-tertiary: #8b949e;
+  --accent: #0969da;
+  --accent-subtle: rgba(9,105,218,0.08);
+  --accent-muted: rgba(9,105,218,0.12);
 }
-
-/* ===== Base styles ===== */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  transition: background-color 0.3s ease;
-}
-
-body {
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
-  min-height: 100vh;
-}
-
-/* ===== Scrollbar ===== */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--border-color);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-/* ===== Glass card ===== */
-.glass-card {
-  background: var(--bg-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  transition: all 0.3s ease;
-}
-.glass-card:hover {
-  border-color: rgba(0, 240, 255, 0.3);
-  box-shadow: 0 0 30px rgba(0, 240, 255, 0.05);
-}
-
-/* ===== Neon text ===== */
-.neon-text {
-  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ===== Neon border ===== */
-.neon-border {
-  position: relative;
-}
-.neon-border::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  background: linear-gradient(
-    135deg,
-    var(--accent-cyan),
-    var(--accent-purple),
-    var(--accent-pink)
-  );
-  z-index: -1;
-  opacity: 0.5;
-}
-
-/* ===== Terminal log ===== */
-.terminal-log {
-  font-family: "JetBrains Mono", "Fira Code", monospace;
-  font-size: 0.8rem;
-  line-height: 1.6;
-}
-.terminal-log .log-info::before {
-  content: "● ";
-  color: var(--accent-green);
-}
-.terminal-log .log-warn::before {
-  content: "▲ ";
-  color: #f59e0b;
-}
-.terminal-log .log-error::before {
-  content: "■ ";
-  color: #ef4444;
-}
-
-/* ===== Animations ===== */
-@keyframes pulse-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 5px rgba(0, 240, 255, 0.2);
-  }
-  50% {
-    box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
-  }
-}
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
-@keyframes slide-in {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-.animate-slide-in {
-  animation: slide-in 0.4s ease-out;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.animate-fade-in {
-  animation: fade-in 0.5s ease-out;
-}
-
-/* ===== Particle background ===== */
-.particles-bg {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-.particles-bg .particle {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  background: var(--accent-cyan);
-  border-radius: 50%;
-  animation: float-up linear infinite;
-  opacity: 0;
-}
-@keyframes float-up {
-  0% {
-    transform: translateY(100vh) scale(0);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.6;
-  }
-  90% {
-    opacity: 0.2;
-  }
-  100% {
-    transform: translateY(-10vh) scale(1);
-    opacity: 0;
-  }
-}
-
-/* ===== Toast notification ===== */
-.toast-enter {
-  animation: slide-in 0.4s ease-out;
-}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:15px}
+body{background:var(--bg-root);color:var(--text-primary);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-default);border-radius:3px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.surface{background:var(--bg-surface);border:1px solid var(--border-default);border-radius:8px;transition:border-color .2s,box-shadow .2s}
+.surface:hover{border-color:var(--accent);box-shadow:0 0 20px rgba(88,166,255,0.06)}
+.surface-hover:hover{border-color:var(--accent)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.animate-fade-up{animation:fadeUp .25s ease-out both}
+@keyframes logoShine{0%,100%{transform:translateX(-100%)}50%{transform:translateX(100%)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.source-badge{font-size:.7rem;font-weight:500;padding:2px 8px;border-radius:9999px;white-space:nowrap}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast-enter{animation:toastIn .3s ease-out}

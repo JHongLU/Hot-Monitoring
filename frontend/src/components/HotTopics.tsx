@@ -1,232 +1,156 @@
-import { useState, useEffect, useCallback } from "react";
-import { useAppStore } from "../store";
-import { api } from "../services/api";
+import { useState, useEffect, useCallback } from 'react';
+import { Icon } from '@iconify/react';
+import { useAppStore } from '../store';
+import { api } from '../services/api';
+
+const SOURCES = ['all', 'Hacker News', 'GitHub', 'HN Newest', 'ArXiv', 'Reddit', 'Google News', 'Dev.to'];
 
 export function HotTopics() {
-  const { discoveries, setDiscoveries, addDiscovery, addLog, setStatus } =
-    useAppStore();
+  const { discoveries, setDiscoveries, addDiscovery, addLog, setStatus } = useAppStore();
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(false);
 
-  const fetchDiscoveries = useCallback(
-    async (p: number) => {
-      setLoading(true);
-      try {
-        const res = await api.getDiscoveries(p, 20);
-        if (p === 1) setDiscoveries(res.data);
-        else res.data.forEach((d) => addDiscovery(d));
-        setTotal(res.total);
-      } catch {
-        /* ignore */
-      }
-      setLoading(false);
-    },
-    [setDiscoveries, addDiscovery],
-  );
+  const fetchDiscoveries = useCallback(async (p: number) => {
+    setLoading(true);
+    try {
+      const res = await api.getDiscoveries(p, 20);
+      if (p === 1) setDiscoveries(res.data);
+      else res.data.forEach(d => addDiscovery(d));
+      setTotal(res.total);
+    } catch {}
+    setLoading(false);
+  }, []);
 
-  useEffect(() => {
-    fetchDiscoveries(1);
-  }, [fetchDiscoveries]);
+  useEffect(() => { fetchDiscoveries(1); }, [fetchDiscoveries]);
 
   const handleTrigger = async () => {
-    setStatus("crawling");
-    addLog({
-      id: 0,
-      message: "手动触发监控…",
-      level: "info",
-      timestamp: new Date().toISOString(),
-    });
-    try {
-      await api.triggerMonitor();
-    } catch (e: unknown) {
-      addLog({
-        id: 0,
-        message: `触发失败: ${e instanceof Error ? e.message : "Unknown"}`,
-        level: "error",
-        timestamp: new Date().toISOString(),
-      });
-    }
+    setStatus('crawling');
+    addLog({ id: 0, message: '手动触发扫描', level: 'info', timestamp: new Date().toISOString() });
+    try { await api.triggerMonitor(); }
+    catch (e: any) { addLog({ id: 0, message: `扫描失败: ${e.message}`, level: 'error', timestamp: new Date().toISOString() }); }
   };
 
-  const filtered =
-    filter === "all"
-      ? discoveries
-      : discoveries.filter((d) => d.source === filter);
+  const filtered = filter === 'all' ? discoveries : discoveries.filter(d => d.source === filter);
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-2xl font-bold neon-text">🔥 热点发现</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+           发现热点
+          </h2>
+          <span className="text-xs font-mono" style={{ color: 'var(--text-tertiary)' }}>共 {total} 条</span>
+        </div>
         <button
           onClick={handleTrigger}
-          className="px-5 py-2.5 rounded-xl font-medium transition-all
-            bg-gradient-to-r from-pink-500/20 to-purple-500/20
-            hover:from-pink-500/30 hover:to-purple-500/30
-            border border-pink-400/20 flex items-center gap-2"
+          className="px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 relative overflow-hidden"
+          style={{ background: 'var(--accent-subtle)', color: 'var(--accent)' }}
         >
-          <span>⚡</span> 立即扫描
+          {/* Pulse ring */}
+          <span className="absolute inset-0 rounded-md opacity-0 hover:opacity-100 transition-opacity"
+            style={{ boxShadow: '0 0 12px var(--accent)', animation: 'pulse 2s ease-in-out infinite' }} />
+          <Icon icon="lucide:scan" className="w-3.5 h-3.5 relative z-10" />
+          <span className="relative z-10">立即扫描</span>
         </button>
       </div>
 
-      {/* Filter tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {[
-          "all",
-          "Hacker News",
-          "GitHub Trending",
-          "Reddit",
-          "ArXiv",
-          "Google News",
-          "Dev.to",
-        ].map((f) => (
+      {/* Filter */}
+      <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+        {SOURCES.map(s => (
           <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`px-4 py-1.5 rounded-full text-sm whitespace-nowrap transition-all ${
-              filter === f
-                ? "bg-cyan-500/20 text-cyan-400 border border-cyan-400/30"
-                : "bg-white/5 border border-white/10 hover:border-cyan-400/20"
-            }`}
+            key={s}
+            onClick={() => setFilter(s)}
+            className="relative px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all"
+            style={{
+              color: filter === s ? 'var(--text-primary)' : 'var(--text-secondary)',
+              background: filter === s ? 'var(--accent-subtle)' : 'transparent',
+              border: filter === s ? '1px solid var(--accent)' : '1px solid transparent',
+            }}
           >
-            {f === "all" ? "全部" : f}
+            {s === 'all' ? '全部' : s}
+            {filter === s && (
+              <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full"
+                style={{ background: 'var(--accent)', boxShadow: '0 0 6px var(--accent)' }} />
+            )}
           </button>
         ))}
       </div>
 
-      {/* Discoveries list */}
-      <div className="space-y-3">
-        {filtered.length === 0 ? (
-          <div className="glass-card p-10 text-center">
-            <div className="text-5xl mb-4">🔍</div>
-            <p className="text-lg" style={{ color: "var(--text-secondary)" }}>
-              暂无热点发现
-            </p>
-            <p
-              className="text-sm mt-2"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              点击「⚡ 立即扫描」或等待自动监控
-            </p>
-          </div>
-        ) : (
-          filtered.map((d, i) => (
+      {/* List */}
+      {filtered.length === 0 ? (
+        <div className="surface text-center py-16">
+          <Icon icon="lucide:inbox" className="w-10 h-10 mx-auto mb-3" style={{ color: 'var(--text-tertiary)' }} />
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>暂无发现</p>
+          <p className="text-xs mt-1" style={{ color: 'var(--text-tertiary)' }}>点击「立即扫描」或等待定时爬取</p>
+        </div>
+      ) : (
+        <div className="space-y-1">
+          {filtered.map((d, i) => (
             <a
               key={d.id}
               href={d.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="glass-card p-4 flex gap-4 items-start group hover:border-cyan-400/30 transition-all"
-              style={{
-                animationDelay: `${i * 50}ms`,
-                animation: "fade-in 0.5s ease-out both",
-              }}
+              className="surface-hover flex items-start gap-3 px-4 py-3 rounded-md transition-all duration-200 group relative overflow-hidden"
+              style={{ animationDelay: `${i * 40}ms`, animation: 'fadeUp .3s ease-out both' }}
             >
-              {/* Source badge */}
-              <span
-                className="text-xs px-2.5 py-1 rounded-full font-mono whitespace-nowrap mt-0.5 flex-shrink-0"
+              {/* Left accent bar on hover */}
+              <div className="absolute left-0 top-0 bottom-0 w-0.5 scale-y-0 group-hover:scale-y-100 transition-transform duration-200 origin-center rounded-r"
+                style={{ background: 'var(--accent)' }} />
+              {/* Score ring */}
+              <div
+                className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-mono font-semibold flex-shrink-0"
                 style={{
-                  background:
-                    d.source === "Hacker News"
-                      ? "rgba(255,102,0,0.15)"
-                      : d.source === "GitHub Trending"
-                        ? "rgba(139,92,246,0.15)"
-                        : d.source === "Reddit"
-                          ? "rgba(255,69,0,0.15)"
-                          : d.source === "ArXiv"
-                            ? "rgba(34,211,187,0.15)"
-                            : "rgba(0,240,255,0.1)",
-                  color:
-                    d.source === "ArXiv"
-                      ? "var(--accent-green)"
-                      : "var(--accent-cyan)",
+                  background: d.relevance_score >= 70 ? 'rgba(63,185,80,0.15)' :
+                              d.relevance_score >= 40 ? 'rgba(210,153,34,0.15)' : 'rgba(110,118,129,0.1)',
+                  color: d.relevance_score >= 70 ? 'var(--success)' :
+                         d.relevance_score >= 40 ? 'var(--warning)' : 'var(--text-tertiary)',
                 }}
               >
-                {d.source}
-              </span>
+                {d.relevance_score}
+              </div>
 
-              {/* Content */}
               <div className="flex-1 min-w-0">
-                <p className="font-semibold group-hover:text-cyan-400 transition-colors line-clamp-2">
+                <p className="text-sm font-medium group-hover:text-white transition-colors leading-snug line-clamp-2">
                   {d.title}
                 </p>
-                <p
-                  className="text-sm mt-1.5 line-clamp-2"
-                  style={{ color: "var(--text-secondary)" }}
-                >
-                  {d.summary}
-                </p>
-                <div className="flex items-center gap-3 mt-2 flex-wrap">
+                <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                  <span className="source-badge" style={{ background: 'var(--accent-subtle)', color: 'var(--accent)' }}>
+                    {d.source}
+                  </span>
                   {d.keyword && (
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400">
+                    <span className="text-xs font-mono" style={{ color: 'var(--text-tertiary)' }}>
                       {d.keyword}
                     </span>
                   )}
-                  <span
-                    className="text-xs"
-                    style={{ color: "var(--text-secondary)" }}
-                  >
-                    🕐 {new Date(d.discovered_at).toLocaleString("zh-CN")}
-                  </span>
                 </div>
               </div>
 
-              {/* Score */}
-              <div className="flex-shrink-0 text-center">
-                <div
-                  className={`text-lg font-bold font-mono ${
-                    d.relevance_score >= 80
-                      ? "text-green-400"
-                      : d.relevance_score >= 50
-                        ? "text-yellow-400"
-                        : "text-gray-500"
-                  }`}
-                >
-                  {d.relevance_score}
-                </div>
-                <div
-                  className="text-[10px]"
-                  style={{ color: "var(--text-secondary)" }}
-                >
-                  相关度
-                </div>
-              </div>
+              <span className="text-[10px] font-mono flex-shrink-0 mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
+                {new Date(d.discovered_at).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })}
+              </span>
             </a>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Pagination */}
       {total > 20 && (
-        <div className="flex justify-center gap-2">
-          <button
-            onClick={() => {
-              const p = Math.max(1, page - 1);
-              setPage(p);
-              fetchDiscoveries(p);
-            }}
+        <div className="flex justify-center gap-2 pt-2">
+          <button onClick={() => { const p = Math.max(1, page - 1); setPage(p); fetchDiscoveries(p); }}
             disabled={page <= 1}
-            className="glass-card px-4 py-2 rounded-lg text-sm disabled:opacity-30"
-          >
+            className="surface px-3 py-1.5 rounded text-xs disabled:opacity-30">
             上一页
           </button>
-          <span
-            className="glass-card px-4 py-2 rounded-lg text-sm"
-            style={{ color: "var(--text-secondary)" }}
-          >
+          <span className="surface px-3 py-1.5 rounded text-xs font-mono" style={{ color: 'var(--text-tertiary)' }}>
             {page} / {Math.ceil(total / 20)}
           </span>
-          <button
-            onClick={() => {
-              const p = page + 1;
-              setPage(p);
-              fetchDiscoveries(p);
-            }}
+          <button onClick={() => { const p = page + 1; setPage(p); fetchDiscoveries(p); }}
             disabled={page * 20 >= total}
-            className="glass-card px-4 py-2 rounded-lg text-sm disabled:opacity-30"
-          >
+            className="surface px-3 py-1.5 rounded text-xs disabled:opacity-30">
             下一页
           </button>
         </div>
