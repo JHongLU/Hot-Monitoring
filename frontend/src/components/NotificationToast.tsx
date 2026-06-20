@@ -45,7 +45,7 @@ export function NotificationToast() {
   return (
     <div className="fixed bottom-4 right-4 z-50 max-w-sm pointer-events-none">
       <div
-        className="toast-enter pointer-events-auto surface px-4 py-3 flex items-start gap-3 shadow-lg"
+        className="toast-enter pointer-events-auto glass px-4 py-3 flex items-start gap-3"
       >
         <div
           className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0"

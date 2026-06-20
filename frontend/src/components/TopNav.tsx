@@ -14,7 +14,7 @@ export function TopNav() {
   return (
     <nav
       className="fixed top-0 left-0 right-0 z-50 border-b h-14 flex items-center px-4 sm:px-6 backdrop-blur-sm"
-      style={{ background: 'rgba(13,17,23,0.85)', borderColor: 'var(--border-default)' }}
+      style={{ background: 'rgba(13,15,18,0.82)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderColor: 'var(--border-default)' }}
     >
       {/* Logo */}
       <div className="flex items-center gap-2.5 mr-8 flex-shrink-0">

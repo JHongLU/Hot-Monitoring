@@ -36,7 +36,7 @@ export function KeywordMonitor() {
   return (
     <div className="space-y-6 max-w-2xl">
       {/* Input */}
-      <div className="surface p-4">
+      <div className="glass p-4">
         <div className="flex gap-2">
           <input
             type="text"
@@ -63,7 +63,7 @@ export function KeywordMonitor() {
       </div>
 
       {/* List */}
-      <div className="surface">
+      <div className="glass">
         <div className="px-4 py-3 border-b flex items-center justify-between" style={{ borderColor: 'var(--border-subtle)' }}>
           <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>
             监控列表 · {keywords.length}

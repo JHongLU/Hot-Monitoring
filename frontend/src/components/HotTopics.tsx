@@ -81,7 +81,7 @@ export function HotTopics() {
 
       {/* List */}
       {filtered.length === 0 ? (
-        <div className="surface text-center py-16">
+        <div className="glass text-center py-16">
           <Icon icon="lucide:inbox" className="w-10 h-10 mx-auto mb-3" style={{ color: 'var(--text-tertiary)' }} />
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>暂无发现</p>
           <p className="text-xs mt-1" style={{ color: 'var(--text-tertiary)' }}>点击「立即扫描」或等待定时爬取</p>
@@ -94,12 +94,7 @@ export function HotTopics() {
               href={d.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="surface-hover flex items-start gap-3 px-4 py-3 rounded-md transition-all duration-200 group relative overflow-hidden"
-              style={{ animationDelay: `${i * 40}ms`, animation: 'fadeUp .3s ease-out both' }}
-            >
-              {/* Left accent bar on hover */}
-              <div className="absolute left-0 top-0 bottom-0 w-0.5 scale-y-0 group-hover:scale-y-100 transition-transform duration-200 origin-center rounded-r"
-                style={{ background: 'var(--accent)' }} />
+              className="flex items-start gap-3 px-4 py-3 row-hover transition-all duration-200 group relative"
               {/* Score ring */}
               <div
                 className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-mono font-semibold flex-shrink-0"

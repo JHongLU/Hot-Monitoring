@@ -22,7 +22,7 @@ export function Settings() {
         设置
       </h2>
 
-      <div className="surface p-5 space-y-5">
+      <div className="glass p-5 space-y-5">
         <div>
           <label className="text-xs font-medium mb-1.5 block" style={{ color: 'var(--text-secondary)' }}>
             爬取间隔（分钟）

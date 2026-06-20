@@ -21,7 +21,7 @@ export function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Stats Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatCard
           icon="lucide:activity"
           label="状态"
@@ -49,7 +49,7 @@ export function Dashboard() {
       </div>
 
       {/* 最新发现 */}
-      <div className="surface p-5">
+      <div className="glass p-5">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
             最近发现
@@ -83,24 +83,19 @@ function StatCard({ icon, label, value, accent }: {
   icon: string; label: string; value: string; accent: string;
 }) {
   return (
-    <div className="surface p-4 flex items-center gap-3 group cursor-default relative overflow-hidden transition-all duration-300">
-      {/* Hover glow */}
+    <div className="stat-card p-4 flex items-center gap-3 cursor-default">
       <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-        style={{ background: `radial-gradient(600px circle at 50% 50%, ${accent}08, transparent 40%)` }}
-      />
-      <div
-        className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 relative z-10 transition-all duration-300 group-hover:scale-110"
-        style={{ background: `${accent}15`, color: accent }}
+        className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110"
+        style={{ background: `${accent}18`, color: accent }}
       >
         <Icon icon={icon} className="w-[18px] h-[18px]" />
       </div>
-      <div className="min-w-0 relative z-10">
+      <div className="min-w-0">
         <div className="text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>
           {label}
         </div>
         <div
-          className="text-lg font-semibold font-mono tabular-nums truncate transition-all duration-300 group-hover:translate-x-0.5"
+          className="text-lg font-semibold font-mono tabular-nums truncate"
           style={{ color: 'var(--text-primary)' }}
         >
           {value}
@@ -116,10 +111,8 @@ function DiscoveryRow({ discovery }: { discovery: any }) {
       href={discovery.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-3 px-3 py-2.5 rounded-md surface-hover transition-all duration-200 group relative overflow-hidden"
+      className="flex items-center gap-3 px-3 py-2.5 row-hover transition-all duration-200 group"
     >
-      {/* Subtle left border on hover */}
-      <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-accent scale-y-0 group-hover:scale-y-100 transition-transform duration-200 origin-center rounded-r" style={{ background: 'var(--accent)' }} />
       <span
         className="source-badge flex-shrink-0 text-[10px]"
         style={{ background: 'var(--accent-subtle)', color: 'var(--accent)' }}

@@ -18,6 +18,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen relative" style={{ background: 'var(--bg-root)' }}>
+      {/* Ambient light blobs */}
+      <div className="ambient" style={{ width:600,height:600,background:'var(--accent-glow)',top:'-10%',right:'-5%'}} />
+      <div className="ambient" style={{ width:400,height:400,background:'var(--accent-glow)',bottom:'-5%',left:'10%',opacity:.06}} />
       <BackgroundGrid />
       <div className="relative z-10">
         <TopNav />
