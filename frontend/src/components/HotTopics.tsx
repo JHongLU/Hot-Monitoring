@@ -95,7 +95,8 @@ export function HotTopics() {
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 px-4 py-3 row-hover transition-all duration-200 group relative"
-              {/* Score ring */}
+              style={{ animationDelay: `${i * 40}ms`, animation: 'fadeUp .3s ease-out both' }}
+            >
               <div
                 className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-mono font-semibold flex-shrink-0"
                 style={{
