@@ -95,8 +95,7 @@ function StatCard({ icon, label, value, accent }: {
           {label}
         </div>
         <div
-          className="text-lg font-semibold font-mono tabular-nums truncate"
-          style={{ color: 'var(--text-primary)' }}
+          className="stat-number text-xl"
         >
           {value}
         </div>

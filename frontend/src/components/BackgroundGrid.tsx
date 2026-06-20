@@ -40,7 +40,7 @@ export function BackgroundGrid() {
 
           ctx.beginPath();
           ctx.arc(cx, cy, dotRadius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(232, 183, 48, ${alpha})`;
+          ctx.fillStyle = `rgba(34, 211, 238, ${alpha})`;
           ctx.fill();
         }
       }
@@ -48,7 +48,7 @@ export function BackgroundGrid() {
       // Occasional bright dot "scan"
       if (Math.sin(time * 0.7) > 0.95) {
         const scanY = ((time * 80) % c.height);
-        ctx.fillStyle = 'rgba(232, 183, 48, 0.12)';
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.10)';
         ctx.fillRect(0, scanY, c.width, 1);
       }
 
