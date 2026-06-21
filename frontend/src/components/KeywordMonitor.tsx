@@ -1,25 +1,30 @@
-import { useState, useEffect } from 'react';
-import { Icon } from '@iconify/react';
-import { useAppStore } from '../store';
-import { api } from '../services/api';
+import { useState, useEffect } from "react";
+import { Icon } from "@iconify/react";
+import { useAppStore } from "../store";
+import { api } from "../services/api";
 
 export function KeywordMonitor() {
   const { keywords, addKeyword, removeKeyword, toggleKeyword } = useAppStore();
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    api.getKeywords().then(useAppStore.getState().setKeywords).catch(() => {});
+    api
+      .getKeywords()
+      .then(useAppStore.getState().setKeywords)
+      .catch(() => {});
   }, []);
 
   const handleAdd = async () => {
     if (!input.trim()) return;
     setLoading(true);
     try {
-      const kw = await api.addKeyword(input.trim(), '');
+      const kw = await api.addKeyword(input.trim(), "");
       addKeyword(kw);
-      setInput('');
-    } catch { /* ignore */ }
+      setInput("");
+    } catch {
+      /* ignore */
+    }
     setLoading(false);
   };
 
@@ -41,20 +46,23 @@ export function KeywordMonitor() {
           <input
             type="text"
             value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleAdd()}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleAdd()}
             placeholder="输入要监控的关键词…"
             className="flex-1 bg-transparent border rounded-md px-3 py-2 text-sm outline-none font-mono"
             style={{
-              borderColor: 'var(--border-default)',
-              color: 'var(--text-primary)',
+              borderColor: "var(--border-default)",
+              color: "var(--text-primary)",
             }}
           />
           <button
             onClick={handleAdd}
             disabled={loading || !input.trim()}
             className="px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-1.5 disabled:opacity-40"
-            style={{ background: 'var(--accent-subtle)', color: 'var(--accent)' }}
+            style={{
+              background: "var(--accent-subtle)",
+              color: "var(--accent)",
+            }}
           >
             <Icon icon="lucide:plus" className="w-4 h-4" />
             <span className="hidden sm:inline">Add</span>
@@ -64,40 +72,62 @@ export function KeywordMonitor() {
 
       {/* List */}
       <div className="glass">
-        <div className="px-4 py-3 border-b flex items-center justify-between" style={{ borderColor: 'var(--border-subtle)' }}>
-          <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>
+        <div
+          className="px-4 py-3 border-b flex items-center justify-between"
+          style={{ borderColor: "var(--border-subtle)" }}
+        >
+          <span
+            className="text-xs font-semibold uppercase tracking-wider"
+            style={{ color: "var(--text-tertiary)" }}
+          >
             监控列表 · {keywords.length}
           </span>
         </div>
 
         {keywords.length === 0 ? (
           <div className="text-center py-10">
-            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>暂无关键词</p>
-            <p className="text-xs mt-1" style={{ color: 'var(--text-tertiary)' }}>添加关键词开始监控</p>
+            <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
+              暂无关键词
+            </p>
+            <p
+              className="text-xs mt-1"
+              style={{ color: "var(--text-tertiary)" }}
+            >
+              添加关键词开始监控
+            </p>
           </div>
         ) : (
           <div>
-            {keywords.map(kw => (
+            {keywords.map((kw) => (
               <div
                 key={kw.id}
                 className="flex items-center gap-3 px-4 py-2.5 border-b last:border-0 transition-colors hover:bg-white/[0.02]"
-                style={{ borderColor: 'var(--border-subtle)' }}
+                style={{ borderColor: "var(--border-subtle)" }}
               >
                 <button
                   onClick={() => handleToggle(kw.id, !!kw.enabled)}
                   className="w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors"
                   style={{
-                    borderColor: kw.enabled ? 'var(--accent)' : 'var(--border-default)',
-                    background: kw.enabled ? 'var(--accent)' : 'transparent',
+                    borderColor: kw.enabled
+                      ? "var(--accent)"
+                      : "var(--border-default)",
+                    background: kw.enabled ? "var(--accent)" : "transparent",
                   }}
                 >
-                  {kw.enabled && <Icon icon="lucide:check" className="w-2.5 h-2.5 text-white" />}
+                  {kw.enabled && (
+                    <Icon
+                      icon="lucide:check"
+                      className="w-2.5 h-2.5 text-white"
+                    />
+                  )}
                 </button>
                 <span
                   className="flex-1 text-sm font-mono truncate"
                   style={{
-                    color: kw.enabled ? 'var(--text-primary)' : 'var(--text-tertiary)',
-                    textDecoration: kw.enabled ? 'none' : 'line-through',
+                    color: kw.enabled
+                      ? "var(--text-primary)"
+                      : "var(--text-tertiary)",
+                    textDecoration: kw.enabled ? "none" : "line-through",
                   }}
                 >
                   {kw.keyword}
@@ -105,7 +135,7 @@ export function KeywordMonitor() {
                 <button
                   onClick={() => handleDelete(kw.id)}
                   className="opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity p-1 rounded hover:bg-white/5"
-                  style={{ color: 'var(--text-tertiary)' }}
+                  style={{ color: "var(--text-tertiary)" }}
                 >
                   <Icon icon="lucide:trash-2" className="w-3.5 h-3.5" />
                 </button>

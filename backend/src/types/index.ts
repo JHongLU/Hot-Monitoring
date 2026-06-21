@@ -31,6 +31,7 @@ export interface AIAnalysis {
   is_relevant: boolean;
   is_fake: boolean;
   relevance_score: number;
+  type?: "news" | "project" | "paper" | "discussion";
   summary: string;
   reason: string;
 }

@@ -1,22 +1,33 @@
-import { useEffect, useState } from 'react';
-import { Icon } from '@iconify/react';
-import { useAppStore } from '../store';
-import { api } from '../services/api';
+import { useEffect, useState } from "react";
+import { Icon } from "@iconify/react";
+import { useAppStore } from "../store";
+import { api } from "../services/api";
 
 export function Dashboard() {
   const { status, discoveries, logs } = useAppStore();
   const [stats, setStats] = useState({ total: 0, realCount: 0, today: 0 });
-  const setDiscoveries = useAppStore(s => s.setDiscoveries);
+  const setDiscoveries = useAppStore((s) => s.setDiscoveries);
 
   useEffect(() => {
-    api.getDiscoveries(1, 5).then(r => setDiscoveries(r.data)).catch(() => {});
-    api.getSettings().then(() => {}).catch(() => {});
+    api
+      .getDiscoveries(1, 5)
+      .then((r) => setDiscoveries(r.data))
+      .catch(() => {});
+    api
+      .getSettings()
+      .then(() => {})
+      .catch(() => {});
     // load stats
-    fetch('/api/discoveries/stats').then(r => r.json()).then(setStats).catch(() => {});
+    fetch("/api/discoveries/stats")
+      .then((r) => r.json())
+      .then(setStats)
+      .catch(() => {});
   }, []);
 
   const recent = discoveries.slice(0, 6);
-  const activeKeywords = useAppStore.getState().keywords.filter(k => k.enabled).length;
+  const activeKeywords = useAppStore
+    .getState()
+    .keywords.filter((k) => k.enabled).length;
 
   return (
     <div className="space-y-6">
@@ -25,7 +36,13 @@ export function Dashboard() {
         <StatCard
           icon="lucide:activity"
           label="状态"
-          value={status === 'crawling' ? '收集中' : status === 'error' ? '异常' : '空闲'}
+          value={
+            status === "crawling"
+              ? "收集中"
+              : status === "error"
+                ? "异常"
+                : "空闲"
+          }
           accent="var(--success)"
         />
         <StatCard
@@ -51,11 +68,17 @@ export function Dashboard() {
       {/* 最新发现 */}
       <div className="glass p-5">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+          <h3
+            className="text-sm font-semibold uppercase tracking-wider"
+            style={{ color: "var(--text-secondary)" }}
+          >
             最近发现
           </h3>
           {recent.length > 0 && (
-            <span className="text-xs font-mono" style={{ color: 'var(--text-tertiary)' }}>
+            <span
+              className="text-xs font-mono"
+              style={{ color: "var(--text-tertiary)" }}
+            >
               {recent.length} 条
             </span>
           )}
@@ -69,7 +92,7 @@ export function Dashboard() {
           />
         ) : (
           <div className="space-y-1">
-            {recent.map(d => (
+            {recent.map((d) => (
               <DiscoveryRow key={d.id} discovery={d} />
             ))}
           </div>
@@ -79,8 +102,16 @@ export function Dashboard() {
   );
 }
 
-function StatCard({ icon, label, value, accent }: {
-  icon: string; label: string; value: string; accent: string;
+function StatCard({
+  icon,
+  label,
+  value,
+  accent,
+}: {
+  icon: string;
+  label: string;
+  value: string;
+  accent: string;
 }) {
   return (
     <div className="stat-card p-4 flex items-center gap-3 cursor-default">
@@ -91,14 +122,13 @@ function StatCard({ icon, label, value, accent }: {
         <Icon icon={icon} className="w-[18px] h-[18px]" />
       </div>
       <div className="min-w-0">
-        <div className="text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>
+        <div
+          className="text-xs font-medium uppercase tracking-wider"
+          style={{ color: "var(--text-tertiary)" }}
+        >
           {label}
         </div>
-        <div
-          className="stat-number text-xl"
-        >
-          {value}
-        </div>
+        <div className="stat-number text-xl">{value}</div>
       </div>
     </div>
   );
@@ -114,18 +144,25 @@ function DiscoveryRow({ discovery }: { discovery: any }) {
     >
       <span
         className="source-badge flex-shrink-0 text-[10px]"
-        style={{ background: 'var(--accent-subtle)', color: 'var(--accent)' }}
+        style={{ background: "var(--accent-subtle)", color: "var(--accent)" }}
       >
         {discovery.source}
       </span>
-      <span className="flex-1 text-sm truncate group-hover:text-white transition-colors" style={{ color: 'var(--text-primary)' }}>
+      <span
+        className="flex-1 text-sm truncate group-hover:text-white transition-colors"
+        style={{ color: "var(--text-primary)" }}
+      >
         {discovery.title}
       </span>
       <span
         className="text-xs font-mono flex-shrink-0 tabular-nums font-medium"
         style={{
-          color: discovery.relevance_score >= 70 ? 'var(--success)' :
-                 discovery.relevance_score >= 40 ? 'var(--warning)' : 'var(--text-tertiary)',
+          color:
+            discovery.relevance_score >= 70
+              ? "var(--success)"
+              : discovery.relevance_score >= 40
+                ? "var(--warning)"
+                : "var(--text-tertiary)",
         }}
       >
         {discovery.relevance_score}%
@@ -134,14 +171,31 @@ function DiscoveryRow({ discovery }: { discovery: any }) {
   );
 }
 
-function EmptyState({ icon, title, description }: {
-  icon: string; title: string; description: string;
+function EmptyState({
+  icon,
+  title,
+  description,
+}: {
+  icon: string;
+  title: string;
+  description: string;
 }) {
   return (
     <div className="text-center py-12">
-      <Icon icon={icon} className="w-8 h-8 mx-auto mb-3" style={{ color: 'var(--text-tertiary)' }} />
-      <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>{title}</p>
-      <p className="text-xs mt-1" style={{ color: 'var(--text-tertiary)' }}>{description}</p>
+      <Icon
+        icon={icon}
+        className="w-8 h-8 mx-auto mb-3"
+        style={{ color: "var(--text-tertiary)" }}
+      />
+      <p
+        className="text-sm font-medium"
+        style={{ color: "var(--text-secondary)" }}
+      >
+        {title}
+      </p>
+      <p className="text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>
+        {description}
+      </p>
     </div>
   );
 }

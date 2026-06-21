@@ -3,7 +3,7 @@ import type { AIAnalysis, CrawlResult } from "../types/index.js";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const API_KEY = process.env.OPENROUTER_API_KEY || "";
-const MODEL = process.env.OPENROUTER_MODEL || 'deepseek/deepseek-v4-flash';
+const MODEL = process.env.OPENROUTER_MODEL || "deepseek/deepseek-v4-flash";
 
 export class AIService {
   private static aiFailed = false; // Track if AI already reported failure this cycle
@@ -26,7 +26,7 @@ export class AIService {
       return AIService.heuristicAnalysis(keyword, item);
     }
 
-    const prompt = `你是一个信息真实性分析专家。请分析以下内容是否是关于"${keyword}"的真实热点新闻。
+    const prompt = `你是一个信息真实性分析专家。请分析以下内容是否是关于"${keyword}"的真实热点。
 
 标题：${item.title}
 摘要：${item.snippet}
@@ -38,9 +38,10 @@ export class AIService {
 2. 是否为实质性更新/事件（非营销软文、非广告）
 3. 来源是否可信
 4. 是否有时效性（近期发布）
+5. 分类内容类型: "news"(媒体报道/官方公告) / "project"(开源项目/工具) / "paper"(学术论文) / "discussion"(社区讨论)
 
 请严格以 JSON 格式返回（不要包含 markdown 代码块标记）：
-{"is_relevant": true/false, "is_fake": true/false, "relevance_score": 0-100, "summary": "一句话中文摘要", "reason": "简短判断理由"}`;
+{"is_relevant": true/false, "is_fake": true/false, "relevance_score": 0-100, "type": "news|project|paper|discussion", "summary": "一句话中文摘要", "reason": "简短判断理由"}`;
 
     try {
       const response = await axios.post(
@@ -91,14 +92,17 @@ export class AIService {
       }
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : String(error);
-      const isAxiosError = error && typeof error === 'object' && 'response' in error;
+      const isAxiosError =
+        error && typeof error === "object" && "response" in error;
       const statusCode = isAxiosError ? (error as any).response?.status : null;
 
       if (!AIService.aiFailed) {
         if (statusCode === 402) {
           console.warn(`[AI] OpenRouter 402 — 余额不足，使用启发式分析`);
         } else {
-          console.warn(`[AI] API error${statusCode ? ` (${statusCode})` : ''}: ${msg} — using heuristic fallback`);
+          console.warn(
+            `[AI] API error${statusCode ? ` (${statusCode})` : ""}: ${msg} — using heuristic fallback`,
+          );
         }
         AIService.aiFailed = true;
       }
@@ -147,10 +151,17 @@ export class AIService {
       (w) => titleLower.includes(w) || snippetLower.includes(w),
     );
 
+    const sourceType: AIAnalysis["type"] =
+      item.source === "ArXiv" ? "paper" :
+      item.source === "GitHub Trending" ? "project" :
+      item.source === "Bing News" || item.source === "百度资讯" || item.source === "DuckDuckGo" ? "news" :
+      "discussion";
+
     return {
       is_relevant: score >= 30 && !isAd,
       is_fake: isAd || score < 20,
       relevance_score: Math.min(score, 100),
+      type: sourceType,
       summary: item.snippet.slice(0, 150) || item.title,
       reason: isAd
         ? "疑似广告内容"
