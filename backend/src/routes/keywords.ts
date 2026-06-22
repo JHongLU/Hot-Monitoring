@@ -20,9 +20,15 @@ keywordsRouter.post("/", (req, res) => {
     "INSERT INTO keywords (keyword, category) VALUES (?, ?)",
     [keyword.trim(), category || ""],
   );
-  res
-    .status(201)
-    .json(queryOne<Keyword>("SELECT * FROM keywords WHERE id = ?", [id]));
+  // Return the created keyword directly
+  const created: Keyword = {
+    id,
+    keyword: keyword.trim(),
+    category: category || "",
+    enabled: 1,
+    created_at: new Date().toISOString().replace("T", " ").slice(0, 19),
+  };
+  res.status(201).json(created);
 });
 
 keywordsRouter.delete("/:id", (req, res) => {

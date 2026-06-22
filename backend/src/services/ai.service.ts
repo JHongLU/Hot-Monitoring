@@ -26,19 +26,20 @@ export class AIService {
       return AIService.heuristicAnalysis(keyword, item);
     }
 
-    const prompt = `你是一个信息真实性分析专家。请分析以下内容是否是关于"${keyword}"的真实热点。
+    const prompt = `你是一个信息时效性分析专家。请分析以下内容是否是关于"${keyword}"的真实近期热点。
 
 标题：${item.title}
 摘要：${item.snippet}
 来源：${item.source}
 链接：${item.url}
+发布时间：${item.published_at || "未知"}
 
-判断标准：
+判断标准（重点关注时效性）：
 1. 内容是否真正与关键词相关（非标题党、非蹭热度）
-2. 是否为实质性更新/事件（非营销软文、非广告）
+2. 是否为近期实质性更新/事件 — 超过30天的新闻/讨论/项目应标记为不相关
 3. 来源是否可信
-4. 是否有时效性（近期发布）
-5. 分类内容类型: "news"(媒体报道/官方公告) / "project"(开源项目/工具) / "paper"(学术论文) / "discussion"(社区讨论)
+4. 发布时间是否在近期（新闻类<7天，论文类<90天，项目类<30天优先）
+5. 分类: "news"(媒体报道) / "project"(开源项目/工具) / "paper"(学术论文) / "discussion"(社区讨论)
 
 请严格以 JSON 格式返回（不要包含 markdown 代码块标记）：
 {"is_relevant": true/false, "is_fake": true/false, "relevance_score": 0-100, "type": "news|project|paper|discussion", "summary": "一句话中文摘要", "reason": "简短判断理由"}`;
@@ -133,9 +134,21 @@ export class AIService {
 
     let score = 0;
     if (titleMatch) score += 50;
-    if (snippetMatch) score += 30;
-    if (item.snippet.length > 30) score += 10;
-    if (item.published_at) score += 10; // Has publication date
+    if (snippetMatch) score += 25;
+    if (item.snippet.length > 50) score += 5;
+
+    // Time-based scoring
+    if (item.published_at) {
+      const daysSince = AIService.daysSince(item.published_at);
+      if (daysSince < 1) score += 15;       // Today: +15
+      else if (daysSince < 3) score += 12;  // ≤3 days: +12
+      else if (daysSince < 7) score += 8;   // ≤7 days: +8
+      else if (daysSince < 14) score += 4;  // ≤14 days: +4
+      else if (daysSince < 30) score += 0;  // ≤30 days: neutral
+      else score -= 20;                      // >30 days: penalty
+    } else {
+      score -= 5; // No date = slight penalty for news content
+    }
 
     const adWords = [
       "广告",
@@ -171,5 +184,13 @@ export class AIService {
             ? "部分匹配"
             : "相关性不足",
     };
+  }
+
+  private static daysSince(dateStr: string): number {
+    try {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return 999;
+      return (Date.now() - d.getTime()) / (1000 * 60 * 60 * 24);
+    } catch { return 999; }
   }
 }

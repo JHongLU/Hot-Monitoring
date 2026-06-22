@@ -7,6 +7,7 @@ export function KeywordMonitor() {
   const { keywords, addKeyword, removeKeyword, toggleKeyword } = useAppStore();
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [added, setAdded] = useState(false);
 
   useEffect(() => {
     api
@@ -16,14 +17,20 @@ export function KeywordMonitor() {
   }, []);
 
   const handleAdd = async () => {
-    if (!input.trim()) return;
+    const val = input.trim();
+    if (!val) return;
     setLoading(true);
+    setAdded(false);
+    // Optimistic: clear input immediately
+    setInput("");
     try {
-      const kw = await api.addKeyword(input.trim(), "");
+      const kw = await api.addKeyword(val, "");
       addKeyword(kw);
-      setInput("");
+      setAdded(true);
+      setTimeout(() => setAdded(false), 1500);
     } catch {
-      /* ignore */
+      // Restore input on failure
+      setInput(val);
     }
     setLoading(false);
   };
@@ -58,14 +65,14 @@ export function KeywordMonitor() {
           <button
             onClick={handleAdd}
             disabled={loading || !input.trim()}
-            className="px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-1.5 disabled:opacity-40"
+            className="px-4 py-2 rounded-md text-sm font-medium transition-all flex items-center gap-1.5 disabled:opacity-40 min-w-[72px] justify-center"
             style={{
-              background: "var(--accent-subtle)",
-              color: "var(--accent)",
+              background: added ? "var(--success)" : "var(--accent-subtle)",
+              color: added ? "#fff" : "var(--accent)",
             }}
           >
-            <Icon icon="lucide:plus" className="w-4 h-4" />
-            <span className="hidden sm:inline">Add</span>
+            <Icon icon={added ? "lucide:check" : loading ? "lucide:loader-2" : "lucide:plus"} className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <span className="hidden sm:inline">{added ? "已添加" : loading ? "添加中" : "添加"}</span>
           </button>
         </div>
       </div>

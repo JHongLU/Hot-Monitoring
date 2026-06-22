@@ -84,9 +84,20 @@ export function queryOne<T = Record<string, unknown>>(
 
 export function runAndSave(sql: string, params: unknown[] = []): number {
   db.run(sql, params);
+  // Use exec to get last insert rowid reliably
+  const rows: { id: number }[] = [];
+  db.exec("SELECT last_insert_rowid() as id");
+  // sql.js exec returns results differently; use prepare instead
+  const stmt = db.prepare("SELECT last_insert_rowid() as id");
+  if (stmt.step()) {
+    const row = stmt.getAsObject() as unknown as { id: number };
+    stmt.free();
+    saveDb();
+    return row.id;
+  }
+  stmt.free();
   saveDb();
-  const lastId = queryOne<{ id: number }>("SELECT last_insert_rowid() as id");
-  return lastId?.id ?? 0;
+  return 0;
 }
 
 export { db };
