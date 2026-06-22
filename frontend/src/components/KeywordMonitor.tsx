@@ -121,12 +121,12 @@ export function KeywordMonitor() {
                     background: kw.enabled ? "var(--accent)" : "transparent",
                   }}
                 >
-                  {kw.enabled && (
+                  {kw.enabled === 1 ? (
                     <Icon
                       icon="lucide:check"
                       className="w-2.5 h-2.5 text-white"
                     />
-                  )}
+                  ) : null}
                 </button>
                 <span
                   className="flex-1 text-sm font-mono truncate"
