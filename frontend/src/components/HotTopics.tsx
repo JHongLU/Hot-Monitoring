@@ -131,7 +131,7 @@ export function HotTopics() {
           {filtered.map((d: any, i) => (
             <a key={d.id} href={d.url} target="_blank" rel="noopener noreferrer"
               className="flex items-start gap-3 px-4 py-3 row-hover transition-all duration-200 group relative"
-              style={{ animationDelay:`${i*30}ms`, animation:"fadeUp .25s ease-out both" }}>
+              style={{ animation:`fadeUp .25s ease-out ${i*30}ms both` }}>
               <div className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-mono font-semibold flex-shrink-0"
                 style={{
                   background: d.relevance_score>=70 ? "rgba(74,222,128,0.15)" :
