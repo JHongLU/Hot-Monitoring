@@ -77,8 +77,12 @@ export class SchedulerService {
         for (const item of results) {
           // Pre-filter: skip items that are clearly outdated
           if (item.published_at) {
-            const daysSince = (Date.now() - new Date(item.published_at).getTime()) / 86400000;
-            const isNews = item.source === "百度资讯" || item.source === "Bing News" || item.source === "DuckDuckGo";
+            const daysSince =
+              (Date.now() - new Date(item.published_at).getTime()) / 86400000;
+            const isNews =
+              item.source === "百度资讯" ||
+              item.source === "Bing News" ||
+              item.source === "DuckDuckGo";
             const isPaper = item.source === "ArXiv";
             if ((isNews && daysSince > 30) || (!isPaper && daysSince > 60)) {
               continue; // Skip stale news / very old discussions

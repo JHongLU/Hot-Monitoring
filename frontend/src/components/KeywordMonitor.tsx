@@ -71,8 +71,19 @@ export function KeywordMonitor() {
               color: added ? "#fff" : "var(--accent)",
             }}
           >
-            <Icon icon={added ? "lucide:check" : loading ? "lucide:loader-2" : "lucide:plus"} className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">{added ? "已添加" : loading ? "添加中" : "添加"}</span>
+            <Icon
+              icon={
+                added
+                  ? "lucide:check"
+                  : loading
+                    ? "lucide:loader-2"
+                    : "lucide:plus"
+              }
+              className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
+            />
+            <span className="hidden sm:inline">
+              {added ? "已添加" : loading ? "添加中" : "添加"}
+            </span>
           </button>
         </div>
       </div>

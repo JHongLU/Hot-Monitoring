@@ -8,7 +8,10 @@ const UA =
 
 const rssParser = new Parser({
   timeout: 12000,
-  headers: { "User-Agent": UA, Accept: "application/rss+xml, application/xml, text/xml" },
+  headers: {
+    "User-Agent": UA,
+    Accept: "application/rss+xml, application/xml, text/xml",
+  },
   maxRedirects: 3,
 });
 
@@ -20,9 +23,13 @@ const HTML_HEADERS = {
 
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+async function withTimeout<T>(
+  p: Promise<T>,
+  ms: number,
+  label: string,
+): Promise<T> {
   const timer = new Promise<never>((_, reject) =>
-    setTimeout(() => reject(new Error(`Timeout: ${label}`)), ms)
+    setTimeout(() => reject(new Error(`Timeout: ${label}`)), ms),
   );
   return Promise.race([p, timer]);
 }
@@ -31,10 +38,19 @@ export class CrawlerService {
   static async crawlAll(keyword: string): Promise<CrawlResult[]> {
     const TO = 10000; // 10s per source
     const sources = [
-      { name: "Hacker News", fn: () => CrawlerService.crawlHackerNews(keyword) },
-      { name: "HN Newest", fn: () => CrawlerService.crawlHackerNewsNewest(keyword) },
+      {
+        name: "Hacker News",
+        fn: () => CrawlerService.crawlHackerNews(keyword),
+      },
+      {
+        name: "HN Newest",
+        fn: () => CrawlerService.crawlHackerNewsNewest(keyword),
+      },
       { name: "ArXiv", fn: () => CrawlerService.crawlArXiv(keyword) },
-      { name: "GitHub Trending", fn: () => CrawlerService.crawlGitHubTrending(keyword) },
+      {
+        name: "GitHub Trending",
+        fn: () => CrawlerService.crawlGitHubTrending(keyword),
+      },
       { name: "Bing News", fn: () => CrawlerService.crawlBingNews(keyword) },
       { name: "DuckDuckGo", fn: () => CrawlerService.crawlDuckDuckGo(keyword) },
       { name: "百度资讯", fn: () => CrawlerService.crawlBaiduNews(keyword) },
@@ -49,11 +65,16 @@ export class CrawlerService {
         const items = await withTimeout(source.fn(), TO, source.name);
         for (const item of items) {
           const key = item.url.toLowerCase().trim();
-          if (!seen.has(key)) { seen.add(key); results.push(item); }
+          if (!seen.has(key)) {
+            seen.add(key);
+            results.push(item);
+          }
         }
         console.log(`[Crawler] ${source.name}: ${items.length} items`);
       } catch (e: unknown) {
-        console.warn(`[Crawler] ${source.name}: ${e instanceof Error ? e.message : e}`);
+        console.warn(
+          `[Crawler] ${source.name}: ${e instanceof Error ? e.message : e}`,
+        );
       }
       await delay(3000);
     }
@@ -63,12 +84,14 @@ export class CrawlerService {
   }
 
   // ==================== Source 1: Hacker News (Algolia Search) ====================
-  private static async crawlHackerNews(keyword: string): Promise<CrawlResult[]> {
+  private static async crawlHackerNews(
+    keyword: string,
+  ): Promise<CrawlResult[]> {
     const q = encodeURIComponent(keyword);
     try {
       const { data } = await axios.get(
         `https://hn.algolia.com/api/v1/search?query=${q}&tags=story&hitsPerPage=15`,
-        { timeout: 8000, headers: HTML_HEADERS }
+        { timeout: 8000, headers: HTML_HEADERS },
       );
       return (data.hits || []).map((h: any) => ({
         title: h.title || "",
@@ -77,16 +100,20 @@ export class CrawlerService {
         snippet: `${h.points || 0} pts | ${h.num_comments || 0} comments`,
         published_at: h.created_at || null,
       }));
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   }
 
   // ==================== Source 2: HN Newest ====================
-  private static async crawlHackerNewsNewest(keyword: string): Promise<CrawlResult[]> {
+  private static async crawlHackerNewsNewest(
+    keyword: string,
+  ): Promise<CrawlResult[]> {
     const q = encodeURIComponent(keyword);
     try {
       const { data } = await axios.get(
         `https://hn.algolia.com/api/v1/search_by_date?query=${q}&tags=story&hitsPerPage=15`,
-        { timeout: 8000, headers: HTML_HEADERS }
+        { timeout: 8000, headers: HTML_HEADERS },
       );
       return (data.hits || []).map((h: any) => ({
         title: h.title || "",
@@ -95,7 +122,9 @@ export class CrawlerService {
         snippet: `${h.points || 0} pts | ${h.num_comments || 0} comments`,
         published_at: h.created_at || null,
       }));
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   }
 
   // ==================== Source 3: ArXiv (RSS) ====================
@@ -103,7 +132,7 @@ export class CrawlerService {
     const q = encodeURIComponent(keyword);
     try {
       const feed = await rssParser.parseURL(
-        `http://export.arxiv.org/api/query?search_query=all:${q}&start=0&max_results=15&sortBy=submittedDate&sortOrder=descending`
+        `http://export.arxiv.org/api/query?search_query=all:${q}&start=0&max_results=15&sortBy=submittedDate&sortOrder=descending`,
       );
       return (feed.items || []).map((item) => ({
         title: item.title || "",
@@ -112,15 +141,20 @@ export class CrawlerService {
         snippet: (item.contentSnippet || item.summary || "").slice(0, 200),
         published_at: item.isoDate || null,
       }));
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   }
 
   // ==================== Source 4: GitHub Trending (HTML) ====================
-  private static async crawlGitHubTrending(keyword: string): Promise<CrawlResult[]> {
+  private static async crawlGitHubTrending(
+    keyword: string,
+  ): Promise<CrawlResult[]> {
     const kw = keyword.toLowerCase();
     try {
       const { data: html } = await axios.get("https://github.com/trending", {
-        headers: HTML_HEADERS, timeout: 10000,
+        headers: HTML_HEADERS,
+        timeout: 10000,
       });
       const $ = cheerio.load(html);
       const results: CrawlResult[] = [];
@@ -129,7 +163,10 @@ export class CrawlerService {
         const title = titleEl.text().replace(/\s+/g, " ").trim();
         const desc = $(el).find("p").text().trim();
         const href = titleEl.attr("href") || "";
-        if (title.toLowerCase().includes(kw) || desc.toLowerCase().includes(kw)) {
+        if (
+          title.toLowerCase().includes(kw) ||
+          desc.toLowerCase().includes(kw)
+        ) {
           results.push({
             title,
             url: href ? `https://github.com${href}` : "",
@@ -140,7 +177,9 @@ export class CrawlerService {
         }
       });
       return results.slice(0, 10);
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   }
 
   // ==================== Source 5: Bing News (RSS) ====================
@@ -154,7 +193,10 @@ export class CrawlerService {
       try {
         // Fetch with axios (follows redirects), then parse as RSS
         const { data: xml } = await axios.get(url, {
-          headers: { ...HTML_HEADERS, Accept: "application/rss+xml, application/xml" },
+          headers: {
+            ...HTML_HEADERS,
+            Accept: "application/rss+xml, application/xml",
+          },
           timeout: 10000,
           maxRedirects: 5,
         });
@@ -167,25 +209,32 @@ export class CrawlerService {
           published_at: item.isoDate || null,
         }));
         if (items.length > 0) return items;
-      } catch { /* try next URL */ }
+      } catch {
+        /* try next URL */
+      }
     }
     return [];
   }
 
   // ==================== Source 6: DuckDuckGo (HTML) ====================
-  private static async crawlDuckDuckGo(keyword: string): Promise<CrawlResult[]> {
+  private static async crawlDuckDuckGo(
+    keyword: string,
+  ): Promise<CrawlResult[]> {
     const q = encodeURIComponent(keyword);
     try {
       const { data: html } = await axios.get(
         `https://html.duckduckgo.com/html/?q=${q}+news`,
-        { headers: HTML_HEADERS, timeout: 10000 }
+        { headers: HTML_HEADERS, timeout: 10000 },
       );
       const $ = cheerio.load(html);
       const results: CrawlResult[] = [];
       $(".result").each((_, el) => {
         const title = $(el).find(".result__title a, .result__a").text().trim();
         const snippet = $(el).find(".result__snippet").text().trim();
-        const url = $(el).find(".result__url").text().trim() || $(el).find(".result__title a, .result__a").attr("href") || "";
+        const url =
+          $(el).find(".result__url").text().trim() ||
+          $(el).find(".result__title a, .result__a").attr("href") ||
+          "";
         if (title) {
           results.push({
             title,
@@ -197,7 +246,9 @@ export class CrawlerService {
         }
       });
       return results.slice(0, 15);
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   }
 
   // ==================== Source 7: 百度资讯 (HTML) ====================
@@ -206,7 +257,7 @@ export class CrawlerService {
     try {
       const { data: html } = await axios.get(
         `https://www.baidu.com/s?wd=${q}&tn=news&rtt=1`,
-        { headers: HTML_HEADERS, timeout: 10000 }
+        { headers: HTML_HEADERS, timeout: 10000 },
       );
       const $ = cheerio.load(html);
       const results: CrawlResult[] = [];
@@ -214,7 +265,10 @@ export class CrawlerService {
       $(".result-op, .result, .c-container").each((_, el) => {
         const titleEl = $(el).find("h3 a, .c-title a");
         const title = titleEl.text().trim();
-        const snippet = $(el).find(".c-abstract, .c-summary, .c-span-last").text().trim();
+        const snippet = $(el)
+          .find(".c-abstract, .c-summary, .c-span-last")
+          .text()
+          .trim();
         if (title && title.length > 5) {
           results.push({
             title,
@@ -226,6 +280,8 @@ export class CrawlerService {
         }
       });
       return results.slice(0, 15);
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   }
 }

@@ -140,12 +140,17 @@ export class AIService {
     // Time-based scoring
     if (item.published_at) {
       const daysSince = AIService.daysSince(item.published_at);
-      if (daysSince < 1) score += 15;       // Today: +15
-      else if (daysSince < 3) score += 12;  // ≤3 days: +12
-      else if (daysSince < 7) score += 8;   // ≤7 days: +8
-      else if (daysSince < 14) score += 4;  // ≤14 days: +4
-      else if (daysSince < 30) score += 0;  // ≤30 days: neutral
-      else score -= 20;                      // >30 days: penalty
+      if (daysSince < 1)
+        score += 15; // Today: +15
+      else if (daysSince < 3)
+        score += 12; // ≤3 days: +12
+      else if (daysSince < 7)
+        score += 8; // ≤7 days: +8
+      else if (daysSince < 14)
+        score += 4; // ≤14 days: +4
+      else if (daysSince < 30)
+        score += 0; // ≤30 days: neutral
+      else score -= 20; // >30 days: penalty
     } else {
       score -= 5; // No date = slight penalty for news content
     }
@@ -165,10 +170,15 @@ export class AIService {
     );
 
     const sourceType: AIAnalysis["type"] =
-      item.source === "ArXiv" ? "paper" :
-      item.source === "GitHub Trending" ? "project" :
-      item.source === "Bing News" || item.source === "百度资讯" || item.source === "DuckDuckGo" ? "news" :
-      "discussion";
+      item.source === "ArXiv"
+        ? "paper"
+        : item.source === "GitHub Trending"
+          ? "project"
+          : item.source === "Bing News" ||
+              item.source === "百度资讯" ||
+              item.source === "DuckDuckGo"
+            ? "news"
+            : "discussion";
 
     return {
       is_relevant: score >= 30 && !isAd,
@@ -191,6 +201,8 @@ export class AIService {
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return 999;
       return (Date.now() - d.getTime()) / (1000 * 60 * 60 * 24);
-    } catch { return 999; }
+    } catch {
+      return 999;
+    }
   }
 }
