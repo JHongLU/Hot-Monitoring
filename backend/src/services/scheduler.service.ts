@@ -84,8 +84,13 @@ export class SchedulerService {
               item.source === "Bing News" ||
               item.source === "DuckDuckGo";
             const isPaper = item.source === "ArXiv";
-            if ((isNews && daysSince > 30) || (!isPaper && daysSince > 60)) {
-              continue; // Skip stale news / very old discussions
+            const isCommunity =
+              item.source === "B站" ||
+              item.source === "掘金" ||
+              item.source === "GitHub Trending";
+            const maxAge = isNews ? 30 : isPaper ? 365 : isCommunity ? 90 : 60;
+            if (daysSince > maxAge) {
+              continue;
             }
           }
 

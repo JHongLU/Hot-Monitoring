@@ -18,12 +18,15 @@ export class AIService {
     keyword: string,
     item: CrawlResult,
   ): Promise<AIAnalysis> {
+    // 始终计算启发式分析作为保底
+    const heuristic = AIService.heuristicAnalysis(keyword, item);
+
     if (!API_KEY) {
       if (!AIService.warnOnce) {
         console.warn("[AI] No API key configured, using heuristic analysis");
         AIService.warnOnce = true;
       }
-      return AIService.heuristicAnalysis(keyword, item);
+      return heuristic;
     }
 
     const prompt = `你是一个信息时效性分析专家。请分析以下内容是否是关于"${keyword}"的真实近期热点。
@@ -82,12 +85,25 @@ export class AIService {
       }
 
       try {
-        return JSON.parse(cleanContent) as AIAnalysis;
+        const aiResult = JSON.parse(cleanContent) as AIAnalysis;
+        // 合并启发式：取两者中更高的相关性判断
+        if (heuristic.is_relevant && heuristic.relevance_score > aiResult.relevance_score) {
+          aiResult.is_relevant = true;
+          aiResult.is_fake = false;
+          aiResult.relevance_score = Math.max(aiResult.relevance_score, heuristic.relevance_score);
+        }
+        return aiResult;
       } catch {
         // Try to extract JSON from text
         const jsonMatch = cleanContent.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
-          return JSON.parse(jsonMatch[0]) as AIAnalysis;
+          const aiResult = JSON.parse(jsonMatch[0]) as AIAnalysis;
+          if (heuristic.is_relevant && heuristic.relevance_score > aiResult.relevance_score) {
+            aiResult.is_relevant = true;
+            aiResult.is_fake = false;
+            aiResult.relevance_score = Math.max(aiResult.relevance_score, heuristic.relevance_score);
+          }
+          return aiResult;
         }
         throw new Error("No valid JSON in response");
       }

@@ -8,9 +8,10 @@ export const discoveriesRouter = Router();
 const SOURCE_WEIGHTS: Record<string, number> = {
   "Hacker News": 80,
   "HN Newest": 75,
-  "ArXiv": 70,
   "GitHub Trending": 60,
   "百度资讯": 75,
+  "掘金": 78,
+  "B站": 72,
   "Bing News": 75,
   "DuckDuckGo": 60,
 };

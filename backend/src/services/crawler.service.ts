@@ -46,7 +46,6 @@ export class CrawlerService {
         name: "HN Newest",
         fn: () => CrawlerService.crawlHackerNewsNewest(keyword),
       },
-      { name: "ArXiv", fn: () => CrawlerService.crawlArXiv(keyword) },
       {
         name: "GitHub Trending",
         fn: () => CrawlerService.crawlGitHubTrending(keyword),
@@ -54,6 +53,8 @@ export class CrawlerService {
       { name: "Bing News", fn: () => CrawlerService.crawlBingNews(keyword) },
       { name: "DuckDuckGo", fn: () => CrawlerService.crawlDuckDuckGo(keyword) },
       { name: "百度资讯", fn: () => CrawlerService.crawlBaiduNews(keyword) },
+      { name: "掘金", fn: () => CrawlerService.crawlJuejin(keyword) },
+      { name: "B站", fn: () => CrawlerService.crawlBilibili(keyword) },
     ];
 
     const results: CrawlResult[] = [];
@@ -127,26 +128,7 @@ export class CrawlerService {
     }
   }
 
-  // ==================== Source 3: ArXiv (RSS) ====================
-  private static async crawlArXiv(keyword: string): Promise<CrawlResult[]> {
-    const q = encodeURIComponent(keyword);
-    try {
-      const feed = await rssParser.parseURL(
-        `http://export.arxiv.org/api/query?search_query=all:${q}&start=0&max_results=15&sortBy=submittedDate&sortOrder=descending`,
-      );
-      return (feed.items || []).map((item) => ({
-        title: item.title || "",
-        url: item.link || "",
-        source: "ArXiv",
-        snippet: (item.contentSnippet || item.summary || "").slice(0, 200),
-        published_at: item.isoDate || null,
-      }));
-    } catch {
-      return [];
-    }
-  }
-
-  // ==================== Source 4: GitHub Trending (HTML) ====================
+  // ==================== Source 3: GitHub Trending (HTML) ====================
   private static async crawlGitHubTrending(
     keyword: string,
   ): Promise<CrawlResult[]> {
@@ -283,5 +265,51 @@ export class CrawlerService {
     } catch {
       return [];
     }
+  }
+
+  // ==================== Source: 掘金 (API) ====================
+  private static async crawlJuejin(keyword: string): Promise<CrawlResult[]> {
+    const q = encodeURIComponent(keyword);
+    try {
+      const { data } = await axios.get(
+        `https://api.juejin.cn/search_api/v1/search?query=${q}&limit=15&sort_type=0`,
+        { headers: HTML_HEADERS, timeout: 10000 },
+      );
+      return (data?.data || []).map((item: any) => ({
+        title: item?.result_model?.article_info?.title || "",
+        url: `https://juejin.cn/post/${item?.result_model?.article_id || ""}`,
+        source: "掘金",
+        snippet: item?.result_model?.article_info?.brief_content || "",
+        published_at: item?.result_model?.article_info?.ctime
+          ? new Date(parseInt(item.result_model.article_info.ctime) * 1000).toISOString()
+          : null,
+      }));
+    } catch { return []; }
+  }
+
+  // ==================== Source: B站 (API) ====================
+  private static async crawlBilibili(keyword: string): Promise<CrawlResult[]> {
+    const q = encodeURIComponent(keyword);
+    try {
+      const { data } = await axios.get(
+        `https://api.bilibili.com/x/web-interface/search/all/v2?keyword=${q}&search_type=video`,
+        { headers: { ...HTML_HEADERS, Referer: "https://search.bilibili.com/" }, timeout: 10000 },
+      );
+      // B站 API 返回分组结构: [{result_type:"video", data:[...]}, ...]
+      const groups: any[] = data?.data?.result || [];
+      const videoGroup = groups.find((g: any) => g.result_type === "video");
+      const items: any[] = videoGroup?.data || [];
+      // 按发布时间降序排列，取最新的
+      const sorted = items
+        .filter((it: any) => it.pubdate)
+        .sort((a: any, b: any) => (b.pubdate || 0) - (a.pubdate || 0));
+      return sorted.slice(0, 15).map((item: any) => ({
+        title: String(item.title || "").replace(/<[^>]*>/g, ""),
+        url: item.arcurl || `https://www.bilibili.com/video/${item.aid || ""}`,
+        source: "B站",
+        snippet: String(item.description || "").slice(0, 200),
+        published_at: item.pubdate ? new Date(item.pubdate * 1000).toISOString() : null,
+      }));
+    } catch { return []; }
   }
 }

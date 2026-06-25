@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { SchedulerService } from "../services/scheduler.service.js";
+import { runAndSave } from "../db/database.js";
 
 export const monitorRouter = Router();
 
@@ -13,4 +14,12 @@ monitorRouter.post("/trigger", async (_req, res) => {
     const message = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ success: false, error: message });
   }
+});
+
+// DELETE discoveries by source
+monitorRouter.delete("/source/:source", (req, res) => {
+  const { source } = req.params;
+  const decoded = decodeURIComponent(source);
+  runAndSave("DELETE FROM discoveries WHERE source = ?", [decoded]);
+  res.json({ success: true, deleted: decoded });
 });
