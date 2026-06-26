@@ -12,6 +12,7 @@ const SOURCE_WEIGHTS: Record<string, number> = {
   "百度资讯": 75,
   "掘金": 78,
   "B站": 72,
+  "知乎": 78,
   "Bing News": 75,
   "DuckDuckGo": 60,
 };

@@ -3,7 +3,7 @@ import { Icon } from "@iconify/react";
 import { useAppStore } from "../store";
 import { api } from "../services/api";
 
-const SOURCES = ["all","Hacker News","HN Newest","GitHub Trending","百度资讯","掘金","B站","Bing News","DuckDuckGo"];
+const SOURCES = ["all","Hacker News","HN Newest","GitHub Trending","百度资讯","掘金","B站","知乎","Bing News","DuckDuckGo"];
 const SORTS = [
   { id: "discovered_at", label: "发现时间", icon: "lucide:clock" },
   { id: "published_at", label: "发布时间", icon: "lucide:calendar" },

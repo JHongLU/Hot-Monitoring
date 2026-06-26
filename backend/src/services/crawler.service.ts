@@ -55,6 +55,7 @@ export class CrawlerService {
       { name: "百度资讯", fn: () => CrawlerService.crawlBaiduNews(keyword) },
       { name: "掘金", fn: () => CrawlerService.crawlJuejin(keyword) },
       { name: "B站", fn: () => CrawlerService.crawlBilibili(keyword) },
+      { name: "知乎", fn: () => CrawlerService.crawlZhihu(keyword) },
     ];
 
     const results: CrawlResult[] = [];
@@ -331,6 +332,40 @@ export class CrawlerService {
           comments: item.comment || 0,
           likes: item.like || 0,
           shares: item.share || 0,
+        },
+      }));
+    } catch { return []; }
+  }
+
+  // ==================== Source: 知乎 (API) ====================
+  private static async crawlZhihu(keyword: string): Promise<CrawlResult[]> {
+    const secret = process.env.ZHIHU_ACCESS_SECRET || "";
+    if (!secret) return [];
+    const q = encodeURIComponent(keyword);
+    try {
+      const { data } = await axios.get(
+        `https://developer.zhihu.com/api/v1/content/zhihu_search?query=${q}&count=10`,
+        {
+          headers: {
+            Authorization: `Bearer ${secret}`,
+            "X-Request-Timestamp": String(Math.floor(Date.now() / 1000)),
+            "User-Agent": "Mot-Monitoring/1.0",
+          },
+          timeout: 15000,
+        },
+      );
+      const items = data?.Data?.Items || [];
+      return items.map((item: any) => ({
+        title: item.Title || "",
+        url: item.Url || "",
+        source: "知乎",
+        snippet: (item.ContentText || "").slice(0, 200),
+        published_at: item.EditTime
+          ? new Date(item.EditTime * 1000).toISOString()
+          : null,
+        engagement: {
+          likes: item.VoteUpCount || 0,
+          comments: item.CommentCount || 0,
         },
       }));
     } catch { return []; }
