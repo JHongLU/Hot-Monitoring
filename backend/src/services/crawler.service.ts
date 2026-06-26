@@ -344,7 +344,7 @@ export class CrawlerService {
     const q = encodeURIComponent(keyword);
     try {
       const { data } = await axios.get(
-        `https://developer.zhihu.com/api/v1/content/zhihu_search?query=${q}&count=10`,
+        `https://developer.zhihu.com/api/v1/content/zhihu_search?Query=${q}&Count=10`,
         {
           headers: {
             Authorization: `Bearer ${secret}`,
