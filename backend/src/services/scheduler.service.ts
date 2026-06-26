@@ -104,9 +104,10 @@ export class SchedulerService {
           await new Promise((r) => setTimeout(r, 500));
 
           if (analysis.is_relevant && !analysis.is_fake) {
+            const eng = item.engagement || {};
             runAndSave(
-              `INSERT INTO discoveries (keyword_id, title, url, source, summary, relevance_score, is_fake, published_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+              `INSERT INTO discoveries (keyword_id, title, url, source, summary, relevance_score, is_fake, published_at, content_type, ai_reason, likes, comments, views, shares)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
               [
                 kw.id,
                 item.title,
@@ -116,6 +117,12 @@ export class SchedulerService {
                 analysis.relevance_score,
                 0,
                 item.published_at,
+                analysis.type || "",
+                analysis.reason || "",
+                eng.likes || 0,
+                eng.comments || 0,
+                eng.views || 0,
+                eng.shares || 0,
               ],
             );
             newCount++;

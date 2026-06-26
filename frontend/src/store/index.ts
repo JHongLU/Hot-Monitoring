@@ -7,6 +7,9 @@ export interface Discovery {
   id: number; keyword_id: number; keyword?: string; title: string; url: string;
   source: string; summary: string; relevance_score: number; is_fake: number;
   published_at: string | null; discovered_at: string;
+  content_type?: string; ai_reason?: string;
+  likes?: number; comments?: number; views?: number; shares?: number;
+  hot_score?: number;
 }
 export interface LogEntry {
   id: number; message: string; level: 'info' | 'warn' | 'error'; timestamp: string;

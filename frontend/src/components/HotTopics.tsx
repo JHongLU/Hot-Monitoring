@@ -45,6 +45,15 @@ export function HotTopics() {
   }, [sortBy, sortOrder, source, keywordFilter]);
 
   useEffect(() => { fetchDiscoveries(1); }, [fetchDiscoveries]);
+  const [expandAll, setExpandAll] = useState(false);
+  const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
+  const toggleReason = (id: number) => {
+    setExpandedIds(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
 
   const handleTrigger = async () => {
     setStatus("crawling");
@@ -101,6 +110,15 @@ export function HotTopics() {
             style={{ background:"var(--accent-subtle)", color:"var(--accent)" }}>
             <Icon icon="lucide:scan" className="w-3.5 h-3.5" /> 立即扫描
           </button>
+          <button onClick={() => { setExpandAll(!expandAll); setExpandedIds(new Set()); }}
+            className="px-1.5 py-1 rounded text-[10px] font-medium transition-colors flex items-center gap-1"
+            style={{
+              color: expandAll ? "var(--accent)" : "var(--text-tertiary)",
+              background: expandAll ? "var(--accent-subtle)" : "transparent",
+            }}>
+            <Icon icon={expandAll ? "lucide:chevrons-up" : "lucide:chevrons-down"} className="w-3 h-3" />
+            {expandAll ? "收起理由" : "展开全部"}
+          </button>
         </div>
       </div>
 
@@ -128,10 +146,24 @@ export function HotTopics() {
         </div>
       ) : (
         <div className="space-y-1">
-          {filtered.map((d: any, i) => (
-            <a key={d.id} href={d.url} target="_blank" rel="noopener noreferrer"
-              className="flex items-start gap-3 px-4 py-3 row-hover transition-all duration-200 group relative"
+          {filtered.map((d: any, i) => {
+            const isExpanded = expandAll || expandedIds.has(d.id);
+            const hasReason = d.ai_reason && d.ai_reason.length > 0;
+            const hasEngagement = (d.likes||0)+(d.comments||0)+(d.views||0)+(d.shares||0) > 0;
+            const freshnessDays = d.published_at
+              ? Math.floor((Date.now() - new Date(d.published_at).getTime()) / 86400000)
+              : null;
+            const freshnessColor = freshnessDays === 0 ? "var(--success)" :
+              freshnessDays !== null && freshnessDays <= 3 ? "var(--warning)" :
+              freshnessDays !== null && freshnessDays <= 7 ? "var(--text-tertiary)" : "var(--text-tertiary)";
+            const freshnessLabel = freshnessDays === 0 ? "今天" :
+              freshnessDays !== null && freshnessDays === 1 ? "昨天" :
+              freshnessDays !== null && freshnessDays <= 7 ? `${freshnessDays}天前` : null;
+            return (
+            <div key={d.id}
+              className="px-4 py-3 row-hover transition-all duration-200 group relative"
               style={{ animation:`fadeUp .25s ease-out ${i*30}ms both` }}>
+              <a href={d.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-mono font-semibold flex-shrink-0"
                 style={{
                   background: d.relevance_score>=70 ? "rgba(74,222,128,0.15)" :
@@ -145,10 +177,28 @@ export function HotTopics() {
                 <p className="text-sm font-medium group-hover:text-white transition-colors leading-snug line-clamp-2">
                   {d.title}
                 </p>
+                {/* Summary */}
+                {d.summary && (
+                  <p className="text-xs mt-0.5 leading-relaxed line-clamp-2" style={{ color:"var(--text-secondary)" }}>
+                    {d.summary}
+                  </p>
+                )}
                 <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                   <span className="source-badge" style={{ background:"var(--accent-subtle)", color:"var(--accent)" }}>
                     {d.source}
                   </span>
+                  {d.content_type && (
+                    <span className="text-[10px] font-medium px-1.5 py-px rounded" style={{
+                      background: d.content_type==="news"?"rgba(59,130,246,0.15)":
+                                  d.content_type==="project"?"rgba(74,222,128,0.15)":
+                                  d.content_type==="paper"?"rgba(168,85,247,0.15)":"rgba(234,179,8,0.1)",
+                      color: d.content_type==="news"?"#3b82f6":
+                             d.content_type==="project"?"#4ade80":
+                             d.content_type==="paper"?"#a855f7":"#eab308"
+                    }}>
+                      {d.content_type==="news"?"新闻":d.content_type==="project"?"项目":d.content_type==="paper"?"论文":"讨论"}
+                    </span>
+                  )}
                   {d.keyword && (
                     <span className="text-xs font-mono" style={{ color:"var(--text-tertiary)" }}>{d.keyword}</span>
                   )}
@@ -157,13 +207,50 @@ export function HotTopics() {
                       <Icon icon="lucide:flame" className="w-2.5 h-2.5" />{d.hot_score}
                     </span>
                   )}
+                  {freshnessLabel && (
+                    <span className="text-[10px] font-mono flex items-center gap-1" style={{ color:freshnessColor }}>
+                      <span className="inline-block w-1.5 h-1.5 rounded-full" style={{
+                        background: freshnessColor,
+                        animation: freshnessDays===0 ? 'pulse 2s infinite' : 'none'
+                      }} />
+                      {freshnessLabel}
+                    </span>
+                  )}
                 </div>
               </div>
               <span className="text-[10px] font-mono flex-shrink-0 mt-0.5" style={{ color:"var(--text-tertiary)" }}>
                 {new Date(d.discovered_at).toLocaleDateString("zh-CN",{month:"short",day:"numeric"})}
               </span>
-            </a>
-          ))}
+              </a>
+              {/* Bottom row: reason toggle + engagement */}
+              <div className="flex items-center justify-between mt-1.5 ml-12 flex-wrap gap-x-3 gap-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  {hasReason && (
+                    <button onClick={() => toggleReason(d.id)}
+                      className="text-[10px] flex items-center gap-1 transition-colors hover:opacity-80"
+                      style={{ color: isExpanded ? "var(--accent)" : "var(--text-tertiary)" }}>
+                      <Icon icon={isExpanded ? "lucide:chevron-up" : "lucide:chevron-down"} className="w-3 h-3" />
+                      AI 分析
+                    </button>
+                  )}
+                </div>
+                {hasEngagement && (
+                  <div className="flex items-center gap-3 text-[10px] font-mono" style={{ color:"var(--text-tertiary)" }}>
+                    {d.views > 0 && <span className="flex items-center gap-0.5"><Icon icon="lucide:eye" className="w-3 h-3" />{d.views>=10000?(d.views/10000).toFixed(1)+"万":d.views>=1000?(d.views/1000).toFixed(1)+"k":d.views}</span>}
+                    {d.comments > 0 && <span className="flex items-center gap-0.5"><Icon icon="lucide:message-circle" className="w-3 h-3" />{d.comments>=10000?(d.comments/10000).toFixed(1)+"万":d.comments>=1000?(d.comments/1000).toFixed(1)+"k":d.comments}</span>}
+                    {d.likes > 0 && <span className="flex items-center gap-0.5"><Icon icon="lucide:heart" className="w-3 h-3" />{d.likes>=10000?(d.likes/10000).toFixed(1)+"万":d.likes>=1000?(d.likes/1000).toFixed(1)+"k":d.likes}</span>}
+                    {d.shares > 0 && <span className="flex items-center gap-0.5"><Icon icon="lucide:share-2" className="w-3 h-3" />{d.shares>=10000?(d.shares/10000).toFixed(1)+"万":d.shares>=1000?(d.shares/1000).toFixed(1)+"k":d.shares}</span>}
+                  </div>
+                )}
+              </div>
+              {isExpanded && hasReason && (
+                <div className="mt-1.5 ml-12 p-2 rounded text-[11px] leading-relaxed"
+                  style={{ background:"var(--accent-subtle)", color:"var(--text-secondary)", borderLeft:"2px solid var(--accent)" }}>
+                  {d.ai_reason}
+                </div>
+              )}
+            </div>
+          )})}
         </div>
       )}
 

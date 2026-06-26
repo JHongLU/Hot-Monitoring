@@ -29,7 +29,8 @@ export class AIService {
       return heuristic;
     }
 
-    const prompt = `你是一个信息时效性分析专家。请分析以下内容是否是关于"${keyword}"的真实近期热点。
+    const now = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+    const prompt = `你是一个信息时效性分析专家。当前日期是 ${now}。请分析以下内容是否是关于"${keyword}"的真实近期热点。
 
 标题：${item.title}
 摘要：${item.snippet}
@@ -56,7 +57,7 @@ export class AIService {
             {
               role: "system",
               content:
-                "你是一个信息分析助手。请仅返回 JSON 格式结果，不要包含 markdown 代码块。",
+                `你是一个信息分析助手，当前日期是 ${now}。请基于当前日期判断内容时效性。仅返回 JSON 格式结果，不要包含 markdown 代码块。`,
             },
             { role: "user", content: prompt },
           ],

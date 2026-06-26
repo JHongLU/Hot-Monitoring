@@ -6,6 +6,13 @@ export interface Keyword {
   created_at: string;
 }
 
+export interface Engagement {
+  likes?: number;
+  comments?: number;
+  views?: number;
+  shares?: number;
+}
+
 export interface Discovery {
   id: number;
   keyword_id: number;
@@ -17,6 +24,12 @@ export interface Discovery {
   is_fake: number;
   published_at: string | null;
   discovered_at: string;
+  content_type: string;
+  ai_reason: string;
+  likes: number;
+  comments: number;
+  views: number;
+  shares: number;
 }
 
 export interface CrawlResult {
@@ -25,6 +38,7 @@ export interface CrawlResult {
   source: string;
   snippet: string;
   published_at: string | null;
+  engagement?: Engagement;
 }
 
 export interface AIAnalysis {

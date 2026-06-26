@@ -100,6 +100,10 @@ export class CrawlerService {
         source: "Hacker News",
         snippet: `${h.points || 0} pts | ${h.num_comments || 0} comments`,
         published_at: h.created_at || null,
+        engagement: {
+          likes: h.points || 0,
+          comments: h.num_comments || 0,
+        },
       }));
     } catch {
       return [];
@@ -122,6 +126,10 @@ export class CrawlerService {
         source: "HN Newest",
         snippet: `${h.points || 0} pts | ${h.num_comments || 0} comments`,
         published_at: h.created_at || null,
+        engagement: {
+          likes: h.points || 0,
+          comments: h.num_comments || 0,
+        },
       }));
     } catch {
       return [];
@@ -275,15 +283,24 @@ export class CrawlerService {
         `https://api.juejin.cn/search_api/v1/search?query=${q}&limit=15&sort_type=0`,
         { headers: HTML_HEADERS, timeout: 10000 },
       );
-      return (data?.data || []).map((item: any) => ({
-        title: item?.result_model?.article_info?.title || "",
-        url: `https://juejin.cn/post/${item?.result_model?.article_id || ""}`,
-        source: "掘金",
-        snippet: item?.result_model?.article_info?.brief_content || "",
-        published_at: item?.result_model?.article_info?.ctime
-          ? new Date(parseInt(item.result_model.article_info.ctime) * 1000).toISOString()
-          : null,
-      }));
+      return (data?.data || []).map((item: any) => {
+        const article = item?.result_model?.article_info || {};
+        return {
+          title: article.title || "",
+          url: `https://juejin.cn/post/${item?.result_model?.article_id || ""}`,
+          source: "掘金",
+          snippet: article.brief_content || "",
+          published_at: article.ctime
+            ? new Date(parseInt(article.ctime) * 1000).toISOString()
+            : null,
+          engagement: {
+            likes: article.digg_count || 0,
+            comments: article.comment_count || 0,
+            views: article.view_count || 0,
+            shares: article.collect_count || 0,
+          },
+        };
+      });
     } catch { return []; }
   }
 
@@ -309,6 +326,12 @@ export class CrawlerService {
         source: "B站",
         snippet: String(item.description || "").slice(0, 200),
         published_at: item.pubdate ? new Date(item.pubdate * 1000).toISOString() : null,
+        engagement: {
+          views: item.play || 0,
+          comments: item.comment || 0,
+          likes: item.like || 0,
+          shares: item.share || 0,
+        },
       }));
     } catch { return []; }
   }

@@ -59,6 +59,22 @@ export async function initializeDatabase(): Promise<void> {
     "INSERT OR IGNORE INTO settings (key, value) VALUES ('ai_model', 'deepseek/deepseek-v4-flash')",
   );
 
+  // Migration: add new columns if they don't exist (sql.js doesn't support IF NOT EXISTS for ALTER)
+  const colExists = (table: string, col: string) => {
+    try {
+      db.run(`ALTER TABLE ${table} ADD COLUMN ${col}`);
+      return false;
+    } catch {
+      return true;
+    }
+  };
+  colExists("discoveries", "content_type TEXT DEFAULT ''");
+  colExists("discoveries", "ai_reason TEXT DEFAULT ''");
+  colExists("discoveries", "likes INTEGER DEFAULT 0");
+  colExists("discoveries", "comments INTEGER DEFAULT 0");
+  colExists("discoveries", "views INTEGER DEFAULT 0");
+  colExists("discoveries", "shares INTEGER DEFAULT 0");
+
   saveDb();
   console.log("[DB] Database initialized successfully");
 }
