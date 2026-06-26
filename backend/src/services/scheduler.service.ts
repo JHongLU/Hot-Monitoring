@@ -16,6 +16,32 @@ export class SchedulerService {
     return SchedulerService.instance;
   }
 
+  /** 关键词查询扩展：生成搜索变体，提高召回率 */
+  static expandQueries(keyword: string): string[] {
+    const parts = keyword
+      .toLowerCase()
+      .split(/[\s\-_]+/)
+      .filter((p) => p.length > 1);
+    if (parts.length <= 1) return [keyword]; // 单字关键词不扩展
+
+    const variants: string[] = [keyword];
+    const seen = new Set([keyword.toLowerCase()]);
+
+    // 滑动窗口：取 2~N-1 个连续词组
+    for (let w = 2; w <= parts.length - 1; w++) {
+      for (let i = 0; i <= parts.length - w; i++) {
+        const v = parts.slice(i, i + w).join(" ");
+        if (!seen.has(v)) {
+          seen.add(v);
+          variants.push(v);
+        }
+      }
+    }
+
+    // 最多3个扩展查询，避免过多API调用
+    return variants.slice(0, 4);
+  }
+
   start(): void {
     const interval = this.getInterval();
     const cronExpr = `*/${interval} * * * *`;
@@ -66,15 +92,35 @@ export class SchedulerService {
       console.log(`[Scheduler] Processing ${keywords.length} keywords`);
 
       for (const kw of keywords) {
-        notifier.notifyLog(`正在搜索: "${kw.keyword}"`, "info");
-        const results = await CrawlerService.crawlAll(kw.keyword);
+        // Query Expansion: 生成多个搜索变体提高召回率
+        const queries = SchedulerService.expandQueries(kw.keyword);
         notifier.notifyLog(
-          `"${kw.keyword}" 获取 ${results.length} 条，AI 分析中…`,
+          `正在搜索: "${kw.keyword}"${queries.length > 1 ? ` (含 ${queries.length - 1} 个扩展查询)` : ""}`,
+          "info",
+        );
+
+        // 并行爬取所有查询变体
+        const allResults = await CrawlerService.crawlAll(kw.keyword);
+        for (let i = 1; i < queries.length; i++) {
+          await new Promise((r) => setTimeout(r, 2000));
+          const extra = await CrawlerService.crawlAll(queries[i]);
+          // 合并去重
+          const seen = new Set(allResults.map((r) => r.url.toLowerCase()));
+          for (const item of extra) {
+            if (!seen.has(item.url.toLowerCase())) {
+              seen.add(item.url.toLowerCase());
+              allResults.push(item);
+            }
+          }
+        }
+
+        notifier.notifyLog(
+          `"${kw.keyword}" 获取 ${allResults.length} 条，AI 分析中…`,
           "info",
         );
 
         let newCount = 0;
-        for (const item of results) {
+        for (const item of allResults) {
           // Pre-filter: skip items that are clearly outdated
           if (item.published_at) {
             const daysSince =
