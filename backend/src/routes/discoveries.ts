@@ -33,7 +33,9 @@ discoveriesRouter.get("/", (req, res) => {
   const order = (req.query.order as string) || "desc";
   const typeFilter = req.query.type as string;
   const keywordId = req.query.keyword_id as string;
-  const minScore = parseInt(req.query.min_score as string) || 0;
+  const minScore = req.query.min_score !== undefined
+    ? parseInt(req.query.min_score as string)
+    : 60; // 默认过滤 <60 分
   const maxDays = parseInt(req.query.max_days as string) || 0;
 
   const conditions: string[] = [];

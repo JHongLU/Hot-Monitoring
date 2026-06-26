@@ -166,10 +166,10 @@ export function HotTopics() {
               <a href={d.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-mono font-semibold flex-shrink-0"
                 style={{
-                  background: d.relevance_score>=70 ? "rgba(74,222,128,0.15)" :
-                              d.relevance_score>=40 ? "rgba(234,179,8,0.15)" : "rgba(110,118,129,0.1)",
-                  color: d.relevance_score>=70 ? "var(--success)" :
-                         d.relevance_score>=40 ? "var(--warning)" : "var(--text-tertiary)",
+                  background: d.relevance_score>=90 ? "rgba(74,222,128,0.15)" :
+                              d.relevance_score>=70 ? "rgba(234,179,8,0.15)" : "rgba(110,118,129,0.1)",
+                  color: d.relevance_score>=90 ? "var(--success)" :
+                         d.relevance_score>=70 ? "var(--warning)" : "var(--text-tertiary)",
                 }}>
                 {d.relevance_score}
               </div>
