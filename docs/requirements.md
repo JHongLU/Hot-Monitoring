@@ -1,4 +1,4 @@
-# Mot-Monitoring — AI 热点监控系统
+# Hot-Monitoring — AI 热点监控系统
 
 ## 项目背景
 

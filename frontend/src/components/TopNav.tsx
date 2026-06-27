@@ -10,13 +10,34 @@ const tabs = [
 ];
 
 export function TopNav() {
-  const { activeTab, setActiveTab, theme, toggleTheme, status, setStatus, addLog } = useAppStore();
+  const {
+    activeTab,
+    setActiveTab,
+    theme,
+    toggleTheme,
+    status,
+    setStatus,
+    addLog,
+  } = useAppStore();
 
   const handleTrigger = async () => {
     setStatus("crawling");
-    addLog({ id: 0, message: "手动触发扫描", level: "info", timestamp: new Date().toISOString() });
-    try { await api.triggerMonitor(); }
-    catch (e: any) { addLog({ id: 0, message: `扫描失败: ${e.message}`, level: "error", timestamp: new Date().toISOString() }); }
+    addLog({
+      id: 0,
+      message: "手动触发扫描",
+      level: "info",
+      timestamp: new Date().toISOString(),
+    });
+    try {
+      await api.triggerMonitor();
+    } catch (e: any) {
+      addLog({
+        id: 0,
+        message: `扫描失败: ${e.message}`,
+        level: "error",
+        timestamp: new Date().toISOString(),
+      });
+    }
   };
 
   return (
@@ -35,7 +56,7 @@ export function TopNav() {
           className="w-7 h-7 rounded-md flex items-center justify-center text-sm font-bold relative overflow-hidden"
           style={{ background: "var(--accent)", color: "#fff" }}
         >
-          <span className="relative z-10">M</span>
+          <span className="relative z-10">H</span>
           <div
             className="absolute inset-0 opacity-30"
             style={{
@@ -49,7 +70,7 @@ export function TopNav() {
           className="font-semibold text-sm tracking-tight hidden sm:inline"
           style={{ color: "var(--text-primary)" }}
         >
-          Mot-Monitor
+          Hot-Monitor
         </span>
       </div>
 
