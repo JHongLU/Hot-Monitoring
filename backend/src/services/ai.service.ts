@@ -71,8 +71,7 @@ export class AIService {
           messages: [
             {
               role: "system",
-              content:
-                `你是信息相关性分析专家，当前日期 ${now}。核心任务：判断内容是否与指定关键词实质相关。多词关键词需同时覆盖关键要素，拒绝标题党和蹭热度内容。仅返回 JSON，不含 markdown。`,
+              content: `你是信息相关性分析专家，当前日期 ${now}。核心任务：判断内容是否与指定关键词实质相关。多词关键词需同时覆盖关键要素，拒绝标题党和蹭热度内容。仅返回 JSON，不含 markdown。`,
             },
             { role: "user", content: prompt },
           ],
@@ -103,7 +102,10 @@ export class AIService {
       try {
         const aiResult = JSON.parse(cleanContent) as AIAnalysis;
         // 合并启发式：仅在启发式明确多部分匹配且AI未标记fake时才覆盖
-        const keywordParts = keyword.toLowerCase().split(/[\s\-_]+/).filter((p: string) => p.length > 1);
+        const keywordParts = keyword
+          .toLowerCase()
+          .split(/[\s\-_]+/)
+          .filter((p: string) => p.length > 1);
         const titlePartsMatched = keywordParts.filter((p: string) =>
           item.title.toLowerCase().includes(p),
         ).length;
@@ -115,7 +117,10 @@ export class AIService {
         if (strongHeuristic) {
           aiResult.is_relevant = true;
           aiResult.is_fake = false;
-          aiResult.relevance_score = Math.max(aiResult.relevance_score, heuristic.relevance_score);
+          aiResult.relevance_score = Math.max(
+            aiResult.relevance_score,
+            heuristic.relevance_score,
+          );
         }
         return aiResult;
       } catch {
@@ -123,13 +128,25 @@ export class AIService {
         const jsonMatch = cleanContent.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
           const aiResult = JSON.parse(jsonMatch[0]) as AIAnalysis;
-          const kwParts = keyword.toLowerCase().split(/[\s\-_]+/).filter((p: string) => p.length > 1);
-          const tpm = kwParts.filter((p: string) => item.title.toLowerCase().includes(p)).length;
-          if (heuristic.is_relevant && heuristic.relevance_score > aiResult.relevance_score &&
-              tpm >= Math.ceil(kwParts.length / 2) && !aiResult.is_fake) {
+          const kwParts = keyword
+            .toLowerCase()
+            .split(/[\s\-_]+/)
+            .filter((p: string) => p.length > 1);
+          const tpm = kwParts.filter((p: string) =>
+            item.title.toLowerCase().includes(p),
+          ).length;
+          if (
+            heuristic.is_relevant &&
+            heuristic.relevance_score > aiResult.relevance_score &&
+            tpm >= Math.ceil(kwParts.length / 2) &&
+            !aiResult.is_fake
+          ) {
             aiResult.is_relevant = true;
             aiResult.is_fake = false;
-            aiResult.relevance_score = Math.max(aiResult.relevance_score, heuristic.relevance_score);
+            aiResult.relevance_score = Math.max(
+              aiResult.relevance_score,
+              heuristic.relevance_score,
+            );
           }
           return aiResult;
         }
@@ -207,8 +224,14 @@ export class AIService {
     if (highTrustSources.includes(item.source)) score += 5;
 
     const adWords = [
-      "广告", "推广", "sponsored", "ad", "promo",
-      "coupon", "deal", "buy now",
+      "广告",
+      "推广",
+      "sponsored",
+      "ad",
+      "promo",
+      "coupon",
+      "deal",
+      "buy now",
     ];
     const isAd = adWords.some(
       (w) => titleLower.includes(w) || snippetLower.includes(w),

@@ -9,18 +9,22 @@ const SOURCE_WEIGHTS: Record<string, number> = {
   "Hacker News": 80,
   "HN Newest": 75,
   "GitHub Trending": 60,
-  "百度资讯": 75,
-  "掘金": 78,
-  "B站": 72,
-  "知乎": 78,
+  百度资讯: 75,
+  掘金: 78,
+  B站: 72,
+  知乎: 78,
   "Bing News": 75,
-  "DuckDuckGo": 60,
+  DuckDuckGo: 60,
 };
 
 function hotScore(d: Discovery & { keyword?: string }): number {
   const rel = (d.relevance_score || 0) * 0.4;
   const freshness = d.published_at
-    ? Math.max(0, 100 - ((Date.now() - new Date(d.published_at).getTime()) / 86400000) * 3.3) * 0.4
+    ? Math.max(
+        0,
+        100 -
+          ((Date.now() - new Date(d.published_at).getTime()) / 86400000) * 3.3,
+      ) * 0.4
     : 20 * 0.4;
   const sourceW = (SOURCE_WEIGHTS[d.source] || 50) * 0.2;
   return Math.round((rel + freshness + sourceW) * 10) / 10;
@@ -34,18 +38,27 @@ discoveriesRouter.get("/", (req, res) => {
   const order = (req.query.order as string) || "desc";
   const typeFilter = req.query.type as string;
   const keywordId = req.query.keyword_id as string;
-  const minScore = req.query.min_score !== undefined
-    ? parseInt(req.query.min_score as string)
-    : 60; // 默认过滤 <60 分
+  const minScore =
+    req.query.min_score !== undefined
+      ? parseInt(req.query.min_score as string)
+      : 60; // 默认过滤 <60 分
   const maxDays = parseInt(req.query.max_days as string) || 0;
 
   const conditions: string[] = [];
   const params: unknown[] = [];
 
-  if (keywordId) { conditions.push("d.keyword_id = ?"); params.push(keywordId); }
-  if (minScore > 0) { conditions.push("d.relevance_score >= ?"); params.push(minScore); }
+  if (keywordId) {
+    conditions.push("d.keyword_id = ?");
+    params.push(keywordId);
+  }
+  if (minScore > 0) {
+    conditions.push("d.relevance_score >= ?");
+    params.push(minScore);
+  }
   if (maxDays > 0) {
-    conditions.push(`d.discovered_at >= datetime('now', '-' || ? || ' days', 'localtime')`);
+    conditions.push(
+      `d.discovered_at >= datetime('now', '-' || ? || ' days', 'localtime')`,
+    );
     params.push(maxDays);
   }
 
@@ -68,9 +81,11 @@ discoveriesRouter.get("/", (req, res) => {
   }
 
   // Attach hot score and sort if requested
-  const withHotScore = data.map(d => ({ ...d, hot_score: hotScore(d) }));
+  const withHotScore = data.map((d) => ({ ...d, hot_score: hotScore(d) }));
   if (sort === "hot_score") {
-    withHotScore.sort((a, b) => order === "asc" ? a.hot_score - b.hot_score : b.hot_score - a.hot_score);
+    withHotScore.sort((a, b) =>
+      order === "asc" ? a.hot_score - b.hot_score : b.hot_score - a.hot_score,
+    );
   }
 
   const countSql = `SELECT COUNT(*) as count FROM discoveries d ${where}`;

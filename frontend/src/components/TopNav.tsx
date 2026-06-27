@@ -1,5 +1,6 @@
 import { Icon } from "@iconify/react";
 import { useAppStore } from "../store";
+import { api } from "../services/api";
 
 const tabs = [
   { id: "dashboard" as const, label: "概览", icon: "lucide:layout-dashboard" },
@@ -9,7 +10,14 @@ const tabs = [
 ];
 
 export function TopNav() {
-  const { activeTab, setActiveTab, theme, toggleTheme, status } = useAppStore();
+  const { activeTab, setActiveTab, theme, toggleTheme, status, setStatus, addLog } = useAppStore();
+
+  const handleTrigger = async () => {
+    setStatus("crawling");
+    addLog({ id: 0, message: "手动触发扫描", level: "info", timestamp: new Date().toISOString() });
+    try { await api.triggerMonitor(); }
+    catch (e: any) { addLog({ id: 0, message: `扫描失败: ${e.message}`, level: "error", timestamp: new Date().toISOString() }); }
+  };
 
   return (
     <nav
@@ -105,6 +113,16 @@ export function TopNav() {
                 : "0 0 4px var(--success)",
           }}
         />
+        <button
+          onClick={handleTrigger}
+          disabled={status === "crawling"}
+          className="px-3 py-1.5 rounded-md text-sm font-medium flex items-center gap-1.5 transition-colors disabled:opacity-40"
+          style={{ background: "var(--accent-subtle)", color: "var(--accent)" }}
+          title="立即扫描获取最新热点"
+        >
+          <Icon icon="lucide:search" className="w-4 h-4" />
+          <span className="hidden sm:inline">扫描</span>
+        </button>
         <button
           onClick={toggleTheme}
           className="p-1.5 rounded-md transition-colors hover:bg-white/5"

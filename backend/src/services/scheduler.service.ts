@@ -149,7 +149,11 @@ export class SchedulerService {
           const analysis = await AIService.analyzeRelevance(kw.keyword, item);
           await new Promise((r) => setTimeout(r, 500));
 
-          if (analysis.is_relevant && !analysis.is_fake && analysis.relevance_score >= 60) {
+          if (
+            analysis.is_relevant &&
+            !analysis.is_fake &&
+            analysis.relevance_score >= 60
+          ) {
             const eng = item.engagement || {};
             runAndSave(
               `INSERT INTO discoveries (keyword_id, title, url, source, summary, relevance_score, is_fake, published_at, content_type, ai_reason, likes, comments, views, shares)

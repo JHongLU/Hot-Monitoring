@@ -302,7 +302,9 @@ export class CrawlerService {
           },
         };
       });
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   }
 
   // ==================== Source: B站 (API) ====================
@@ -311,7 +313,10 @@ export class CrawlerService {
     try {
       const { data } = await axios.get(
         `https://api.bilibili.com/x/web-interface/search/all/v2?keyword=${q}&search_type=video`,
-        { headers: { ...HTML_HEADERS, Referer: "https://search.bilibili.com/" }, timeout: 10000 },
+        {
+          headers: { ...HTML_HEADERS, Referer: "https://search.bilibili.com/" },
+          timeout: 10000,
+        },
       );
       // B站 API 返回分组结构: [{result_type:"video", data:[...]}, ...]
       const groups: any[] = data?.data?.result || [];
@@ -326,7 +331,9 @@ export class CrawlerService {
         url: item.arcurl || `https://www.bilibili.com/video/${item.aid || ""}`,
         source: "B站",
         snippet: String(item.description || "").slice(0, 200),
-        published_at: item.pubdate ? new Date(item.pubdate * 1000).toISOString() : null,
+        published_at: item.pubdate
+          ? new Date(item.pubdate * 1000).toISOString()
+          : null,
         engagement: {
           views: item.play || 0,
           comments: item.comment || 0,
@@ -334,7 +341,9 @@ export class CrawlerService {
           shares: item.share || 0,
         },
       }));
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   }
 
   // ==================== Source: 知乎 (API) ====================
@@ -368,6 +377,8 @@ export class CrawlerService {
           comments: item.CommentCount || 0,
         },
       }));
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   }
 }
