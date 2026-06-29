@@ -1,0 +1,16 @@
+{
+  "name": "hot-monitor",
+  "version": "1.0.0",
+  "description": "AI 热点监控 CLI — 多源爬取 + AI Agent 自行分析",
+  "type": "module",
+  "bin": {
+    "hot-monitor": "./scripts/monitor.mjs"
+  },
+  "keywords": [
+    "monitor",
+    "hot-topic",
+    "ai",
+    "crawler"
+  ],
+  "license": "MIT"
+}

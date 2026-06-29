@@ -1,8 +1,8 @@
-# 🔭 Mot-Monitoring — AI 热点监控系统
+# 🔭 Hot-Monitoring — AI 热点监控系统
 
 多信息源自动爬取 + OpenRouter AI 分析 + 实时通知的轻量级热点监控工具。
 
-## 快速开始
+## 快速开始H
 
 ### 1. 配置环境变量
 
@@ -43,7 +43,7 @@ npm run dev
 ## 项目结构
 
 ```
-Mot-Monitoring/
+Hot-Monitoring/
 ├── frontend/          # React + Vite + TailwindCSS
 ├── backend/           # Express + SQLite + node-cron
 ├── docs/              # 需求 & 设计文档
